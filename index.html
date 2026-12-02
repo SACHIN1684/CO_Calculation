@@ -242,46 +242,36 @@
     }
 
     .designed-by {
-      background: var(--white);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-      max-width: 600px;
-      margin: 1.5rem auto 2rem;
-      padding: 1.25rem 1.75rem;
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      margin-top: 0.9rem;
+      padding: 0.55rem 1.25rem;
       text-align: center;
-      border-top: 4px solid var(--primary);
-    }
-
-    .designed-by .designed-label {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--primary);
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-    }
-
-    .designed-by h3 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 0.25rem;
+      position: relative;
+      z-index: 1;
     }
 
     .designed-by p {
       font-size: 0.95rem;
-      color: var(--text-light);
-      margin-bottom: 0.25rem;
+      color: var(--white);
+      margin-bottom: 0.2rem;
+      line-height: 1.4;
+    }
+
+    .designed-by p:last-child {
+      margin-bottom: 0;
     }
 
     .designed-by a {
-      color: var(--primary);
-      text-decoration: none;
+      color: #fff59d;
+      text-decoration: underline;
       font-weight: 500;
     }
 
     .designed-by a:hover {
-      text-decoration: underline;
+      color: var(--white);
     }
 
     @media (max-width: 768px) {
@@ -310,8 +300,12 @@
       }
 
       .designed-by {
-        margin: 1.5rem 1rem 2rem;
-        padding: 1rem 1.25rem;
+        margin: 0.85rem 0.5rem 0;
+        padding: 0.55rem 0.9rem;
+      }
+
+      .designed-by p {
+        font-size: 0.85rem;
       }
     }
   </style>
@@ -324,6 +318,10 @@
     <h1>Welcome to Chandigarh University Examination</h1> 
     <h1>CO-MASTER</h1>
     <p class="slogan">Simplifying CO Calculations with Intelligence</p>
+    <div class="designed-by">
+      <p><strong>Designed By:</strong> Dr. Sachin Chawla &bull; ECE Department, Chandigarh University</p>
+      <p><i class="fas fa-envelope"></i> Email: <a href="mailto:sachinchawla.uic@cumail.in">sachinchawla.uic@cumail.in</a></p>
+    </div>
   </div>
 
   <div class="container">
@@ -363,13 +361,6 @@
     <a href="Contact.html" class="btn btn-contact">
       <i class="fas fa-envelope"></i> Contact Us
     </a>
-  </div>
-
-  <div class="designed-by">
-    <p class="designed-label"><i class="fas fa-code"></i> Designed By</p>
-    <h3>Dr. Sachin Chawla</h3>
-    <p>ECE Department, Chandigarh University</p>
-    <p><i class="fas fa-envelope"></i> Email: <a href="mailto:sachinchawla.uic@cumail.in">sachinchawla.uic@cumail.in</a></p>
   </div>
 
   <div class="weather" id="weather">
