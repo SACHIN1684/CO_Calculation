@@ -211,7 +211,7 @@
                 }
             }
             
-            document.getElementById("totalQMarks").innerText = `0/${totalQMarks}`;
+            document.getElementById("totalQMarks").innerText = `0/${totalQMarks-10}`;
         }
 
         function updateCOMarks() {
@@ -285,7 +285,7 @@
             });
             
             // Update totals
-            document.getElementById("totalQMarks").innerText = `${totalObtainedMarks}/${totalQMarks}`;
+            document.getElementById("totalQMarks").innerText = `${totalObtainedMarks}/${totalQMarks-10}`;
         }
 
         function resetCOMarks() {
@@ -329,5 +329,6 @@
             Go Back
         </button>
     </div>
+    <script src="voice-marks.js"></script>
 </body>
 </html>
