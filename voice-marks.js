@@ -4,9 +4,11 @@
 
   let statusEl = null;
   let hintEl = null;
+  let summaryRowEl = null;
   let skipBtn = null;
   let backBtn = null;
   let clearBtn = null;
+  let resetBtn = null;
   let quickPadEl = null;
   let submitQuickBtn = null;
 
@@ -62,6 +64,13 @@
       }
       .quick-btn-nav:hover {
         background: #cbd5e1 !important;
+      }
+      .quick-btn-reset {
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+      }
+      .quick-btn-reset:hover {
+        background: #fecaca !important;
       }
       .quick-btn-submit {
         background: #16a34a !important;
@@ -160,6 +169,40 @@
         background: #f59e0b !important;
         color: #ffffff !important;
       }
+      .quick-summary-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #cbd5e1;
+      }
+      .quick-summary-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
+      }
+      .quick-summary-pill.is-total {
+        background: #0f172a;
+        border-color: #0f172a;
+        color: #ffffff;
+        font-weight: 700;
+      }
+      .quick-summary-pill .co-name {
+        color: #c01520;
+        font-weight: 700;
+      }
+      .quick-summary-pill .co-pct {
+        color: #64748b;
+        font-size: 11.5px;
+      }
       tr.quick-active-row {
         background-color: #fef3c7 !important;
         outline: 2px solid #f59e0b;
@@ -195,6 +238,95 @@
     return { qName, maxMarks };
   }
 
+  function formatMark(val) {
+    if (typeof val !== "number" || Number.isNaN(val)) return String(val);
+    return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(2)));
+  }
+
+  function updateSummaryRow() {
+    if (!summaryRowEl) return;
+    const tbody = document.getElementById("coTableBody");
+    if (!tbody) {
+      summaryRowEl.style.display = "none";
+      return;
+    }
+
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    if (rows.length === 0) {
+      summaryRowEl.style.display = "none";
+      summaryRowEl.innerHTML = "";
+      return;
+    }
+
+    const coStats = {};
+    let computedObtained = 0;
+    let computedMax = 0;
+    let specialStatus = null;
+
+    rows.forEach((row) => {
+      if (row.cells.length < 4) return;
+      const maxMarks = Number(row.cells[1].textContent.trim()) || 0;
+      const co = row.cells[2].textContent.trim();
+      const input = row.cells[3].querySelector("input");
+
+      let obtained = 0;
+      if (input) {
+        const rawVal = String(input.value || "").trim().toUpperCase();
+        if (input.type !== "number" && (rawVal === "A" || rawVal === "I")) {
+          specialStatus = rawVal;
+        } else {
+          obtained = Number(input.value) || 0;
+        }
+      }
+
+      computedMax += maxMarks;
+      computedObtained += obtained;
+
+      if (co && /^CO\d+$/i.test(co)) {
+        const key = co.toUpperCase();
+        if (!coStats[key]) {
+          coStats[key] = { obtained: 0, max: 0 };
+        }
+        coStats[key].max += maxMarks;
+        coStats[key].obtained += obtained;
+      }
+    });
+
+    const pageTotalEl =
+      document.getElementById("totalQMarks") ||
+      document.getElementById("totalQMarksDisplay") ||
+      document.getElementById("totalMarksDisplay");
+    const totalText = pageTotalEl && pageTotalEl.textContent.trim()
+      ? pageTotalEl.textContent.trim()
+      : `${specialStatus || formatMark(computedObtained)}/${formatMark(computedMax)}`;
+
+    summaryRowEl.style.display = "flex";
+    summaryRowEl.innerHTML = "";
+
+    const totalPill = document.createElement("span");
+    totalPill.className = "quick-summary-pill is-total";
+    totalPill.textContent = `Total: ${totalText}`;
+    summaryRowEl.appendChild(totalPill);
+
+    Object.keys(coStats)
+      .sort()
+      .forEach((co) => {
+        const stat = coStats[co];
+        if (stat.max <= 0 && stat.obtained <= 0) return;
+
+        const pill = document.createElement("span");
+        pill.className = "quick-summary-pill";
+
+        if (specialStatus) {
+          pill.innerHTML = `<span class="co-name">${co}:</span> <span>${specialStatus}/${formatMark(stat.max)}</span>`;
+        } else {
+          const pct = stat.max > 0 ? Math.round((stat.obtained / stat.max) * 100) : 0;
+          pill.innerHTML = `<span class="co-name">${co}:</span> <span>${formatMark(stat.obtained)}/${formatMark(stat.max)}</span> <span class="co-pct">(${pct}%)</span>`;
+        }
+        summaryRowEl.appendChild(pill);
+      });
+  }
+
   function renderQuickPad() {
     if (!quickPadEl) return;
     quickPadEl.innerHTML = "";
@@ -202,6 +334,7 @@
     const inputs = getEditableInputs();
     if (inputs.length === 0) {
       quickPadEl.style.display = "none";
+      updateSummaryRow();
       return;
     }
 
@@ -263,6 +396,8 @@
         quickPadEl.appendChild(btn);
       }
     }
+
+    updateSummaryRow();
   }
 
   function highlightActiveRow() {
@@ -370,6 +505,25 @@
     return true;
   }
 
+  function resetAllMarksInBar() {
+    halfToggleActive = false;
+    if (typeof window.resetCOMarks === "function") {
+      window.resetCOMarks();
+    } else {
+      const inputs = getEditableInputs();
+      inputs.forEach((inp) => {
+        inp.value = "";
+      });
+      if (inputs.length > 0) {
+        inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
+      } else if (typeof window.updateCOMarks === "function") {
+        window.updateCOMarks();
+      }
+    }
+    activeIndex = 0;
+    promptForCurrentRow("Marks reset");
+  }
+
   function syncWithTable() {
     const inputs = getEditableInputs();
     if (inputs.length === 0) {
@@ -407,7 +561,7 @@
 
     hintEl = document.createElement("div");
     hintEl.className = "quick-hint-text";
-    hintEl.textContent = "Click any row in the table or use Back / Next / Clear anytime.";
+    hintEl.textContent = "Click any row in the table or use Back / Next / Clear / Reset anytime.";
 
     info.appendChild(statusEl);
     info.appendChild(hintEl);
@@ -442,6 +596,7 @@
     clearBtn.type = "button";
     clearBtn.className = "quick-ctrl-btn quick-btn-nav";
     clearBtn.innerHTML = "✖ Clear";
+    clearBtn.title = "Clear current row";
     clearBtn.onclick = function () {
       const inputs = getEditableInputs();
       if (inputs[activeIndex]) {
@@ -451,9 +606,17 @@
       }
     };
 
+    resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "quick-ctrl-btn quick-btn-reset";
+    resetBtn.innerHTML = "🔄 Reset";
+    resetBtn.title = "Reset all entered marks";
+    resetBtn.onclick = resetAllMarksInBar;
+
     controls.appendChild(backBtn);
     controls.appendChild(skipBtn);
     controls.appendChild(clearBtn);
+    controls.appendChild(resetBtn);
 
     if (typeof window.submitStudentData === "function") {
       submitQuickBtn = document.createElement("button");
@@ -477,8 +640,13 @@
     quickPadEl.id = "quickMarksPad";
     quickPadEl.className = "quick-pad-row";
 
+    summaryRowEl = document.createElement("div");
+    summaryRowEl.id = "quickMarksSummary";
+    summaryRowEl.className = "quick-summary-row";
+
     bar.appendChild(topRow);
     bar.appendChild(quickPadEl);
+    bar.appendChild(summaryRowEl);
 
     const wrapper = table.parentElement && table.parentElement.style.overflowX === "auto"
       ? table.parentElement
@@ -496,7 +664,11 @@
       }
     });
 
-    // Reset active row to Q1 whenever Reset CO Marks or Add Marks clears the table
+    // Keep live Total & CO breakdown updated when typing manually too
+    tbody.addEventListener("input", function () {
+      setTimeout(updateSummaryRow, 0);
+    });
+
     document.addEventListener("click", function (e) {
       if (e.target && e.target.tagName === "BUTTON") {
         const onclickAttr = e.target.getAttribute("onclick") || "";
@@ -506,6 +678,8 @@
             if (inputs.length > 0 && inputs.every((inp) => inp.value === "")) {
               activeIndex = 0;
               syncWithTable();
+            } else {
+              updateSummaryRow();
             }
           }, 50);
         }
