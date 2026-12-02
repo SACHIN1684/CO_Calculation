@@ -3,6 +3,7 @@
   let halfToggleActive = false;
 
   let barEl = null;
+  let scrollBoxEl = null;
   let statusEl = null;
   let hintEl = null;
   let summaryRowEl = null;
@@ -19,47 +20,43 @@
     style.id = "quick-marks-styles";
     style.textContent = `
       .quick-marks-bar {
-        position: sticky;
-        top: 8px;
-        z-index: 100;
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        background: rgba(255, 255, 255, 0.98);
-        backdrop-filter: blur(10px);
+        gap: 10px;
+        background: #ffffff;
         border: 2px solid #cbd5e1;
         border-left: 6px solid #c01520;
         border-radius: 14px;
-        padding: 16px 18px;
-        margin: 14px 0 14px;
+        padding: 14px 16px;
+        margin: 12px 0 10px;
         text-align: left;
         color: #1e293b;
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
       }
       .quick-top-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
       }
       .quick-marks-controls {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
       }
       .quick-marks-bar button.quick-ctrl-btn {
         margin: 0 !important;
-        padding: 10px 15px !important;
-        font-size: 14.5px !important;
+        padding: 9px 13px !important;
+        font-size: 14px !important;
         font-weight: 700 !important;
-        border-radius: 9px !important;
+        border-radius: 8px !important;
         border: none !important;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         transition: all 0.15s ease;
         transform: none !important;
       }
@@ -87,12 +84,12 @@
       .quick-marks-info {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 2px;
         flex: 1;
-        min-width: 240px;
+        min-width: 220px;
       }
       .quick-status-text {
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 800;
         color: #0f172a;
       }
@@ -103,27 +100,27 @@
         color: #15803d;
       }
       .quick-hint-text {
-        font-size: 13px;
+        font-size: 12.5px;
         color: #475569;
       }
       .quick-pad-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 9px;
-        padding-top: 10px;
+        gap: 8px;
+        padding-top: 9px;
         border-top: 1.5px dashed #cbd5e1;
       }
       .quick-pad-label {
-        font-size: 16px;
+        font-size: 15.5px;
         font-weight: 800;
         color: #0f172a;
-        margin-right: 6px;
+        margin-right: 4px;
       }
       .quick-marks-bar button.quick-num-btn {
         margin: 0 !important;
-        min-width: 56px;
-        padding: 11px 15px !important;
+        min-width: 54px;
+        padding: 10px 14px !important;
         font-size: 18px !important;
         font-weight: 800 !important;
         border-radius: 10px !important;
@@ -139,7 +136,7 @@
         background: #c01520 !important;
         color: #ffffff !important;
         border-color: #c01520 !important;
-        transform: translateY(-2px) !important;
+        transform: translateY(-1px) !important;
       }
       .quick-marks-bar button.quick-num-btn:active {
         transform: scale(0.95) !important;
@@ -161,8 +158,8 @@
       }
       .quick-marks-bar button.quick-half-toggle {
         margin: 0 !important;
-        padding: 11px 15px !important;
-        font-size: 16px !important;
+        padding: 10px 14px !important;
+        font-size: 15.5px !important;
         font-weight: 800 !important;
         border-radius: 10px !important;
         border: 2px solid #f59e0b !important;
@@ -179,15 +176,15 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
-        padding-top: 10px;
+        gap: 9px;
+        padding-top: 9px;
         border-top: 1.5px dashed #cbd5e1;
       }
       .quick-summary-pill {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 14px;
+        gap: 7px;
+        padding: 7px 13px;
         border-radius: 12px;
         font-size: 16.5px;
         font-weight: 700;
@@ -202,8 +199,8 @@
         color: #ffffff;
         font-size: 20px;
         font-weight: 800;
-        padding: 10px 18px;
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+        padding: 9px 17px;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
       }
       .quick-summary-pill.is-total .total-val {
         color: #fde047;
@@ -237,32 +234,31 @@
       .quick-summary-pill.co-5 { background: #fffbeb; border-color: #fbbf24; color: #78350f; }
       .quick-summary-pill.co-5 .co-tag { background: #d97706; }
 
-      /* Larger table row marks for comfortable evaluation */
-      #coTableBody td {
-        font-size: 17px !important;
-        font-weight: 600;
-        padding: 12px 10px !important;
+      /* Self-contained scrollable table box for clean PC & Mobile row-wise scrolling */
+      .quick-table-scroll {
+        max-height: 290px;
+        overflow-y: auto;
+        overflow-x: auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        margin-top: 8px;
+        background: #ffffff;
+        scroll-behavior: smooth;
       }
-      #coTableBody input[type="number"],
-      #coTableBody input[type="text"] {
-        font-size: 19px !important;
-        font-weight: 800 !important;
-        padding: 8px 10px !important;
-        width: 100px;
-        text-align: center;
-        border: 2px solid #cbd5e1;
-        border-radius: 8px;
+      .quick-table-scroll table {
+        margin-top: 0 !important;
+      }
+      .quick-table-scroll th {
+        position: sticky;
+        top: 0;
+        z-index: 5;
       }
       tr.quick-active-row {
         background-color: #fef3c7 !important;
-        outline: 3px solid #f59e0b;
+        outline: 2px solid #f59e0b;
       }
       tr.quick-active-row td {
         background-color: #fef3c7 !important;
-      }
-      tr.quick-active-row input[type="number"] {
-        border-color: #d97706 !important;
-        background-color: #ffffff !important;
       }
       tr.quick-saved-flash td {
         background-color: #dcfce7 !important;
@@ -270,23 +266,54 @@
       }
       @media (max-width: 600px) {
         .quick-marks-bar {
-          padding: 12px;
+          padding: 10px 11px;
+          gap: 8px;
+          margin: 8px 0 8px;
         }
         .quick-status-text {
-          font-size: 15.5px;
+          font-size: 15px;
+        }
+        .quick-hint-text {
+          display: none;
+        }
+        .quick-marks-bar button.quick-ctrl-btn {
+          padding: 7px 10px !important;
+          font-size: 12.5px !important;
+        }
+        .quick-pad-label {
+          font-size: 14px;
+          width: 100%;
+          margin-bottom: 2px;
+        }
+        .quick-marks-bar button.quick-num-btn {
+          min-width: 44px;
+          padding: 8px 10px !important;
+          font-size: 16px !important;
+        }
+        .quick-summary-row {
+          gap: 6px;
         }
         .quick-summary-pill.is-total {
           font-size: 17px;
-          padding: 8px 14px;
+          padding: 7px 13px;
         }
         .quick-summary-pill {
           font-size: 14.5px;
-          padding: 6px 10px;
+          padding: 5px 9px;
+          gap: 5px;
         }
-        .quick-marks-bar button.quick-num-btn {
-          min-width: 48px;
-          padding: 10px 12px !important;
-          font-size: 16px !important;
+        .quick-summary-pill .co-score {
+          font-size: 15px;
+        }
+        .quick-summary-pill .co-tag {
+          font-size: 11.5px;
+          padding: 2px 6px;
+        }
+        .quick-summary-pill .co-pct {
+          font-size: 12px;
+        }
+        .quick-table-scroll {
+          max-height: 220px;
         }
       }
     `;
@@ -310,7 +337,8 @@
     const row = input.closest("tr");
     const qName = row && row.cells[0] ? row.cells[0].textContent.trim() : input.id;
     const maxMarks = input.max !== "" ? input.max : (row && row.cells[1] ? row.cells[1].textContent.trim() : "");
-    return { qName, maxMarks };
+    const coName = row && row.cells[2] ? row.cells[2].textContent.trim() : "";
+    return { qName, maxMarks, coName };
   }
 
   function formatMark(val) {
@@ -318,16 +346,15 @@
     return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(2)));
   }
 
-  function scrollActiveRowInline(row) {
-    if (!row || !barEl) return;
+  function scrollActiveRowInsideBox(row) {
+    if (!row || !scrollBoxEl) return;
     requestAnimationFrame(function () {
-      const barRect = barEl.getBoundingClientRect();
-      const rowRect = row.getBoundingClientRect();
-      const desiredViewportTop = barRect.height + 18;
-      const docRowTop = window.scrollY + rowRect.top;
-      const targetScrollY = Math.max(0, docRowTop - desiredViewportTop);
-      window.scrollTo({
-        top: targetScrollY,
+      const table = scrollBoxEl.querySelector("table");
+      const headerCell = table ? table.querySelector("th") : null;
+      const headerHeight = headerCell ? headerCell.offsetHeight : 0;
+      const targetTop = Math.max(0, row.offsetTop - headerHeight);
+      scrollBoxEl.scrollTo({
+        top: targetTop,
         behavior: "smooth"
       });
     });
@@ -514,7 +541,7 @@
     }
     renderQuickPad();
     if (shouldScroll && row) {
-      scrollActiveRowInline(row);
+      scrollActiveRowInsideBox(row);
     }
   }
 
@@ -534,9 +561,10 @@
     if (activeIndex >= inputs.length) activeIndex = inputs.length - 1;
 
     const input = inputs[activeIndex];
-    const { qName, maxMarks } = getRowLabel(input);
-    const maxInfo = maxMarks ? ` (Max: ${maxMarks})` : "";
-    setStatus(`${prefix ? prefix + " → " : ""}Ready for ${qName}${maxInfo}`, prefix ? "success" : "");
+    const { qName, maxMarks, coName } = getRowLabel(input);
+    const meta = [maxMarks ? `Max: ${maxMarks}` : "", coName || ""].filter(Boolean).join(", ");
+    const metaInfo = meta ? ` (${meta})` : "";
+    setStatus(`${prefix ? prefix + " → " : ""}Ready for ${qName}${metaInfo}`, prefix ? "success" : "");
     highlightActiveRow(Boolean(shouldScroll));
   }
 
@@ -746,10 +774,18 @@
     barEl.appendChild(quickPadEl);
     barEl.appendChild(summaryRowEl);
 
-    const wrapper = table.parentElement && table.parentElement.style.overflowX === "auto"
-      ? table.parentElement
-      : table;
-    wrapper.parentNode.insertBefore(barEl, wrapper);
+    // Ensure table sits inside a self-contained scrollable container right below #quickMarksBar
+    if (table.parentElement && table.parentElement.style.overflowX === "auto") {
+      scrollBoxEl = table.parentElement;
+      scrollBoxEl.classList.add("quick-table-scroll");
+    } else {
+      scrollBoxEl = document.createElement("div");
+      scrollBoxEl.className = "quick-table-scroll";
+      table.parentNode.insertBefore(scrollBoxEl, table);
+      scrollBoxEl.appendChild(table);
+    }
+
+    scrollBoxEl.parentNode.insertBefore(barEl, scrollBoxEl);
 
     tbody.addEventListener("focusin", function (e) {
       if (e.target && e.target.matches('input[type="number"]')) {
