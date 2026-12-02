@@ -242,22 +242,48 @@
     }
 
     .designed-by {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 10px;
-      margin-top: 0.9rem;
-      padding: 0.55rem 1.25rem;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      max-width: 520px;
+      margin: 1.25rem auto 0;
+      padding: 1.1rem 1.75rem;
       text-align: center;
+      border-top: 5px solid var(--primary);
       position: relative;
       z-index: 1;
+      transition: var(--transition);
+    }
+
+    .designed-by:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    .designed-by .designed-label {
+      display: inline-block;
+      background: #fdecea;
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      font-weight: 700;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .designed-by h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #222222;
+      margin-bottom: 0.2rem;
     }
 
     .designed-by p {
       font-size: 0.95rem;
-      color: var(--white);
-      margin-bottom: 0.2rem;
-      line-height: 1.4;
+      color: var(--text-light);
+      margin-bottom: 0.25rem;
     }
 
     .designed-by p:last-child {
@@ -265,13 +291,13 @@
     }
 
     .designed-by a {
-      color: #fff59d;
-      text-decoration: underline;
-      font-weight: 500;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
     }
 
     .designed-by a:hover {
-      color: var(--white);
+      text-decoration: underline;
     }
 
     @media (max-width: 768px) {
@@ -300,12 +326,8 @@
       }
 
       .designed-by {
-        margin: 0.85rem 0.5rem 0;
-        padding: 0.55rem 0.9rem;
-      }
-
-      .designed-by p {
-        font-size: 0.85rem;
+        margin: 1rem 0.5rem 0;
+        padding: 0.95rem 1.15rem;
       }
     }
   </style>
@@ -319,7 +341,9 @@
     <h1>CO-MASTER</h1>
     <p class="slogan">Simplifying CO Calculations with Intelligence</p>
     <div class="designed-by">
-      <p><strong>Designed By:</strong> Dr. Sachin Chawla &bull; ECE Department, Chandigarh University</p>
+      <div class="designed-label"><i class="fas fa-code"></i> Designed By</div>
+      <h3>Dr. Sachin Chawla</h3>
+      <p><i class="fas fa-university"></i> ECE Department, Chandigarh University</p>
       <p><i class="fas fa-envelope"></i> Email: <a href="mailto:sachinchawla.uic@cumail.in">sachinchawla.uic@cumail.in</a></p>
     </div>
   </div>
