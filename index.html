@@ -241,6 +241,49 @@
       opacity: 0.9;
     }
 
+    .designed-by {
+      background: var(--white);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      max-width: 600px;
+      margin: 1.5rem auto 2rem;
+      padding: 1.25rem 1.75rem;
+      text-align: center;
+      border-top: 4px solid var(--primary);
+    }
+
+    .designed-by .designed-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .designed-by h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .designed-by p {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .designed-by a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .designed-by a:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 768px) {
       .header h1 {
         font-size: 1.8rem;
@@ -264,6 +307,11 @@
       .quick-links {
         flex-direction: column;
         align-items: center;
+      }
+
+      .designed-by {
+        margin: 1.5rem 1rem 2rem;
+        padding: 1rem 1.25rem;
       }
     }
   </style>
@@ -315,6 +363,13 @@
     <a href="Contact.html" class="btn btn-contact">
       <i class="fas fa-envelope"></i> Contact Us
     </a>
+  </div>
+
+  <div class="designed-by">
+    <p class="designed-label"><i class="fas fa-code"></i> Designed By</p>
+    <h3>Dr. Sachin Chawla</h3>
+    <p>ECE Department, Chandigarh University</p>
+    <p><i class="fas fa-envelope"></i> Email: <a href="mailto:sachinchawla.uic@cumail.in">sachinchawla.uic@cumail.in</a></p>
   </div>
 
   <div class="weather" id="weather">
