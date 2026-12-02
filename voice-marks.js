@@ -153,9 +153,14 @@
   function getEditableInputs() {
     const tbody = document.getElementById("coTableBody");
     if (!tbody) return [];
-    return Array.from(tbody.querySelectorAll('input[type="number"]')).filter(
-      (input) => !input.readOnly && !input.disabled
-    );
+    return Array.from(tbody.querySelectorAll('input[type="number"]'))
+      .filter((input) => !input.readOnly && !input.disabled)
+      .map((input) => {
+        if (input.step !== "any") {
+          input.step = "any";
+        }
+        return input;
+      });
   }
 
   function getRowLabel(input) {
@@ -226,13 +231,28 @@
     return tok.replace(/^[^a-z0-9.]+|[^a-z0-9.]+$/gi, "").replace(/\.+$/, "");
   }
 
+  function parseDecimalSuffix(tok) {
+    if (/^\d+$/.test(tok)) return tok;
+    if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, tok) && NUMBER_WORDS[tok] < 10) {
+      return String(NUMBER_WORDS[tok]);
+    }
+    return null;
+  }
+
   function parseActions(text) {
     let cleaned = text.toLowerCase().replace(/,/g, " ").replace(/-/g, " ").trim();
+    // Normalize spoken decimal words and halves
+    cleaned = cleaned.replace(/\b(and\s+(?:a\s+)?half)\b/g, " __HALF_SUFFIX__ ");
     cleaned = cleaned.replace(/\bhalf\b/g, "0.5");
-    cleaned = cleaned.replace(/\bpoint\b/g, " . ");
+    cleaned = cleaned.replace(/\b(?:point|dot|decimal)\b/g, " . ");
+    // Separate embedded ".5" after a word or keep "2.5" intact
+    cleaned = cleaned.replace(/([a-z])\.(\d+)/g, "$1 . $2");
+    cleaned = cleaned.replace(/(\d+)\.([a-z]+)/g, "$1 . $2");
 
     const rawTokens = cleaned.split(/\s+/);
-    const tokens = rawTokens.map((t) => (t === "." ? "." : cleanToken(t))).filter(Boolean);
+    const tokens = rawTokens
+      .map((t) => (t === "." || t === "__HALF_SUFFIX__" ? t : cleanToken(t)))
+      .filter(Boolean);
     const actions = [];
     let i = 0;
 
@@ -265,14 +285,48 @@
         continue;
       }
 
-      if (/^\d+(\.\d+)?$/.test(tok)) {
-        actions.push({ type: "num", value: Number(tok) });
+      if (tok === "__HALF_SUFFIX__") {
+        if (actions.length > 0 && actions[actions.length - 1].type === "num") {
+          actions[actions.length - 1].value += 0.5;
+        } else {
+          actions.push({ type: "num", value: 0.5 });
+        }
+        i++;
+        continue;
+      }
+
+      // Standalone ".5" or "point five" -> 0.5
+      if (tok === ".") {
+        if (i + 1 < tokens.length) {
+          const decDigits = parseDecimalSuffix(tokens[i + 1]);
+          if (decDigits !== null) {
+            actions.push({ type: "num", value: Number(`0.${decDigits}`) });
+            i += 2;
+            continue;
+          }
+        }
         i++;
         continue;
       }
 
       if (/^\.\d+$/.test(tok)) {
         actions.push({ type: "num", value: Number("0" + tok) });
+        i++;
+        continue;
+      }
+
+      if (/^\d+(\.\d+)?$/.test(tok)) {
+        let valStr = tok;
+        // Handle "2 . 5" or "2 . five" when separated by spaces around "point"
+        if (!valStr.includes(".") && i + 2 < tokens.length && tokens[i + 1] === ".") {
+          const decDigits = parseDecimalSuffix(tokens[i + 2]);
+          if (decDigits !== null) {
+            actions.push({ type: "num", value: Number(`${valStr}.${decDigits}`) });
+            i += 3;
+            continue;
+          }
+        }
+        actions.push({ type: "num", value: Number(valStr) });
         i++;
         continue;
       }
@@ -292,12 +346,9 @@
         }
 
         if (i + 1 < tokens.length && tokens[i] === ".") {
-          const decTok = tokens[i + 1];
-          if (/^\d+$/.test(decTok)) {
-            val = Number(`${val}.${decTok}`);
-            i += 2;
-          } else if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, decTok) && NUMBER_WORDS[decTok] < 10) {
-            val = Number(`${val}.${NUMBER_WORDS[decTok]}`);
+          const decDigits = parseDecimalSuffix(tokens[i + 1]);
+          if (decDigits !== null) {
+            val = Number(`${val}.${decDigits}`);
             i += 2;
           }
         }
@@ -312,6 +363,8 @@
     const trailing = tokens[tokens.length - 1] || "";
     const mightContinue =
       trailing === "." ||
+      trailing === "and" ||
+      trailing === "a" ||
       (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, trailing) && NUMBER_WORDS[trailing] >= 20);
 
     return { actions, mightContinue };
@@ -323,6 +376,7 @@
     if (activeIndex >= inputs.length) activeIndex = inputs.length - 1;
 
     const input = inputs[activeIndex];
+    input.step = "any";
     const { qName, maxMarks } = getRowLabel(input);
     const maxNum = maxMarks !== "" ? Number(maxMarks) : Infinity;
 
@@ -438,9 +492,11 @@
       return;
     }
 
-    // If interim and the very last token might be incomplete (e.g., "twenty" before "five" or "2 point"),
-    // consume earlier completed tokens immediately and delay only the trailing token slightly.
-    const limit = !isFinal && mightContinue ? actions.length - 1 : actions.length;
+    // On interim updates, hold back only the very last trailing number/fragment so
+    // "two point five" or "one and a half" never commits "2" or "1" prematurely before ".5" arrives.
+    const limit = isFinal
+      ? actions.length
+      : (mightContinue ? Math.max(alreadyConsumed, actions.length - 1) : actions.length);
 
     for (let k = alreadyConsumed; k < limit; k++) {
       consumedCounts[resultIdx] = k + 1;
@@ -485,17 +541,27 @@
           consumeNewActions(i, transcript, true);
         } else if (transcript.trim()) {
           setHeard(`Hearing: "${transcript.trim()}"...`);
-          const { actions, mightContinue } = parseActions(transcript);
+          const { actions } = parseActions(transcript);
           const alreadyConsumed = consumedCounts[i] || 0;
 
-          if (actions.length > alreadyConsumed) {
-            const delay = mightContinue ? 420 : 180;
+          // If multiple tokens already arrived (e.g. "2.5 3"), commit earlier completed ones immediately
+          if (actions.length - alreadyConsumed > 1) {
+            for (let k = alreadyConsumed; k < actions.length - 1; k++) {
+              consumedCounts[i] = k + 1;
+              const keepGoing = executeAction(actions[k]);
+              if (!keepGoing || !isListening) break;
+            }
+          }
+
+          // Wait briefly on the trailing interim token so "two" + "point five" stays intact as 2.5
+          if (actions.length > (consumedCounts[i] || 0)) {
             const idx = i;
             const snapshot = transcript;
             interimTimer = setTimeout(function () {
               if (!isListening) return;
-              consumeNewActions(idx, snapshot, false);
-            }, delay);
+              // Force-consume up to actions.length after pause
+              consumeNewActions(idx, snapshot, true);
+            }, 600);
           }
         }
       }
@@ -670,12 +736,12 @@
     statusEl = document.createElement("div");
     statusEl.className = "voice-status-text";
     statusEl.textContent = SpeechRecognition
-      ? "Click Voice Marks to dictate marks row by row (auto-jumps to next row)."
+      ? "Click Voice Marks to dictate marks row by row (supports 0.5, 1.5, 2.5, etc.)."
       : "Voice input requires Google Chrome or Microsoft Edge.";
 
     heardEl = document.createElement("div");
     heardEl.className = "voice-heard-text";
-    heardEl.textContent = "Voice commands: say a number, 'zero', 'skip', 'back', 'clear', or 'stop'.";
+    heardEl.textContent = "Commands: numbers (e.g. '2.5', 'zero point five', 'half'), 'skip', 'back', 'clear', 'stop'.";
 
     info.appendChild(statusEl);
     info.appendChild(heardEl);
