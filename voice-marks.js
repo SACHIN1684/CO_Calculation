@@ -35,6 +35,8 @@
   let recognition = null;
   let isListening = false;
   let fatalError = false;
+  let networkRetries = 0;
+  const MAX_NETWORK_RETRIES = 3;
   let activeIndex = 0;
   let recognitionLang = "en-IN";
   let interimTimer = null;
@@ -532,6 +534,7 @@
     };
 
     recognition.onresult = function (event) {
+      networkRetries = 0;
       clearInterimTimer();
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
@@ -591,10 +594,15 @@
         return;
       }
       if (event.error === "network") {
+        networkRetries++;
+        if (networkRetries <= MAX_NETWORK_RETRIES) {
+          setStatus(`Reconnecting speech service (${networkRetries}/${MAX_NETWORK_RETRIES})...`, "warn");
+          return;
+        }
         fatalError = true;
         isListening = false;
         updateButtonState();
-        setStatus("Browser speech service error ('network'). Use Google Chrome or Microsoft Edge with internet.", "error");
+        setStatus("Speech service blocked ('network'). Use Google Chrome or Microsoft Edge (Brave/ad-blockers block Web Speech).", "error");
         return;
       }
       if (event.error !== "aborted") {
@@ -605,6 +613,7 @@
     recognition.onend = function () {
       clearInterimTimer();
       if (isListening && !fatalError) {
+        const retryDelay = networkRetries > 0 ? 450 : 40;
         setTimeout(function () {
           if (!isListening || fatalError) return;
           try {
@@ -613,7 +622,7 @@
             isListening = false;
             updateButtonState();
           }
-        }, 40);
+        }, retryDelay);
       } else {
         updateButtonState();
       }
@@ -645,6 +654,7 @@
       activeIndex = firstEmpty >= 0 ? firstEmpty : 0;
     }
 
+    networkRetries = 0;
     createAndStartRecognition();
   }
 
