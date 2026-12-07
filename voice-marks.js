@@ -7,6 +7,8 @@
   let statusEl = null;
   let hintEl = null;
   let summaryRowEl = null;
+  let modalEl = null;
+  let summaryBtn = null;
   let skipBtn = null;
   let backBtn = null;
   let clearBtn = null;
@@ -73,6 +75,13 @@
       }
       .quick-btn-reset:hover {
         background: #fecaca !important;
+      }
+      .quick-btn-view {
+        background: #e0e7ff !important;
+        color: #3730a3 !important;
+      }
+      .quick-btn-view:hover {
+        background: #c7d2fe !important;
       }
       .quick-btn-submit {
         background: #16a34a !important;
@@ -315,6 +324,210 @@
         .quick-table-scroll {
           max-height: 220px;
         }
+        .big-eval-total-score {
+          font-size: 30px !important;
+        }
+        .big-eval-co-grid {
+          grid-template-columns: repeat(2, 1fr) !important;
+          gap: 8px !important;
+        }
+        .big-eval-co-score {
+          font-size: 19px !important;
+        }
+      }
+
+      /* Big Creative Evaluation Summary Modal */
+      .big-eval-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .big-eval-backdrop.open {
+        display: flex;
+      }
+      .big-eval-card {
+        width: 100%;
+        max-width: 660px;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: #ffffff;
+        border-radius: 22px;
+        box-shadow: 0 28px 65px rgba(15, 23, 42, 0.45);
+        overflow-x: hidden;
+        animation: bigEvalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        text-align: center;
+        color: #0f172a;
+      }
+      @keyframes bigEvalPop {
+        0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .big-eval-header {
+        background: linear-gradient(135deg, #991b1b 0%, #c01520 45%, #3730a3 100%);
+        color: #ffffff;
+        padding: 18px 20px;
+        position: relative;
+      }
+      .big-eval-header h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+      .big-eval-header p {
+        margin: 4px 0 0;
+        font-size: 13.5px;
+        color: rgba(255, 255, 255, 0.88);
+      }
+      .big-eval-close-x {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        margin: 0 !important;
+        padding: 4px 10px !important;
+        font-size: 20px !important;
+        line-height: 1;
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        cursor: pointer;
+        transform: none !important;
+      }
+      .big-eval-body {
+        padding: 18px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .big-eval-total-box {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        border-radius: 16px;
+        padding: 16px 20px;
+        color: #ffffff;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+      .big-eval-total-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: #93c5fd;
+      }
+      .big-eval-total-score {
+        font-size: 40px;
+        font-weight: 900;
+        color: #fde047;
+        line-height: 1.1;
+      }
+      .big-eval-total-pct {
+        font-size: 14px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.14);
+        padding: 3px 12px;
+        border-radius: 999px;
+        color: #f8fafc;
+        margin-top: 2px;
+      }
+      .big-eval-co-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+      .big-eval-co-card {
+        border-radius: 14px;
+        padding: 12px 12px 10px;
+        border: 2px solid #cbd5e1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+      }
+      .big-eval-co-badge {
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 3px 12px;
+        border-radius: 999px;
+        letter-spacing: 0.6px;
+      }
+      .big-eval-co-score {
+        font-size: 24px;
+        font-weight: 900;
+        line-height: 1.15;
+      }
+      .big-eval-co-bar {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.1);
+        overflow: hidden;
+      }
+      .big-eval-co-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.35s ease;
+      }
+      .big-eval-co-pct {
+        font-size: 13px;
+        font-weight: 700;
+        opacity: 0.85;
+      }
+      .big-eval-co-card.co-1 { background: #fef2f2; border-color: #f87171; color: #7f1d1d; }
+      .big-eval-co-card.co-1 .big-eval-co-badge,
+      .big-eval-co-card.co-1 .big-eval-co-fill { background: #dc2626; }
+      .big-eval-co-card.co-2 { background: #eff6ff; border-color: #60a5fa; color: #1e3a8a; }
+      .big-eval-co-card.co-2 .big-eval-co-badge,
+      .big-eval-co-card.co-2 .big-eval-co-fill { background: #2563eb; }
+      .big-eval-co-card.co-3 { background: #ecfdf5; border-color: #34d399; color: #064e3b; }
+      .big-eval-co-card.co-3 .big-eval-co-badge,
+      .big-eval-co-card.co-3 .big-eval-co-fill { background: #059669; }
+      .big-eval-co-card.co-4 { background: #f5f3ff; border-color: #a78bfa; color: #4c1d95; }
+      .big-eval-co-card.co-4 .big-eval-co-badge,
+      .big-eval-co-card.co-4 .big-eval-co-fill { background: #7c3aed; }
+      .big-eval-co-card.co-5 { background: #fffbeb; border-color: #fbbf24; color: #78350f; }
+      .big-eval-co-card.co-5 .big-eval-co-badge,
+      .big-eval-co-card.co-5 .big-eval-co-fill { background: #d97706; }
+      .big-eval-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        padding-top: 4px;
+      }
+      .big-eval-actions button {
+        margin: 0 !important;
+        padding: 11px 18px !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        border: none !important;
+        cursor: pointer;
+        transform: none !important;
+      }
+      .big-eval-btn-edit {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+      .big-eval-btn-reset {
+        background: #c01520 !important;
+        color: #ffffff !important;
+      }
+      .big-eval-btn-save {
+        background: #16a34a !important;
+        color: #ffffff !important;
       }
     `;
     document.head.appendChild(style);
@@ -360,25 +573,19 @@
     });
   }
 
-  function updateSummaryRow() {
-    if (!summaryRowEl) return;
+  function getEvaluationData() {
     const tbody = document.getElementById("coTableBody");
-    if (!tbody) {
-      summaryRowEl.style.display = "none";
-      return;
-    }
+    if (!tbody) return null;
 
     const rows = Array.from(tbody.querySelectorAll("tr"));
-    if (rows.length === 0) {
-      summaryRowEl.style.display = "none";
-      summaryRowEl.innerHTML = "";
-      return;
-    }
+    if (rows.length === 0) return null;
 
     const coStats = {};
     let computedObtained = 0;
     let computedMax = 0;
     let specialStatus = null;
+    let filledCount = 0;
+    let editableCount = 0;
 
     rows.forEach((row) => {
       if (row.cells.length < 4) return;
@@ -392,6 +599,12 @@
         if (input.type !== "number" && (rawVal === "A" || rawVal === "I")) {
           specialStatus = rawVal;
         } else {
+          if (!input.readOnly && !input.disabled) {
+            editableCount++;
+            if (input.value !== "") {
+              filledCount++;
+            }
+          }
           obtained = Number(input.value) || 0;
         }
       }
@@ -417,34 +630,187 @@
       ? pageTotalEl.textContent.trim()
       : `${specialStatus || formatMark(computedObtained)}/${formatMark(computedMax)}`;
 
+    const coList = Object.keys(coStats)
+      .sort()
+      .map((co) => {
+        const stat = coStats[co];
+        if (stat.max <= 0 && stat.obtained <= 0) return null;
+        const coNumMatch = co.match(/\d+/);
+        const coClass = coNumMatch ? `co-${((Number(coNumMatch[0]) - 1) % 5) + 1}` : "co-1";
+        const pct = stat.max > 0 ? Math.round((stat.obtained / stat.max) * 100) : 0;
+        return { co, obtained: stat.obtained, max: stat.max, pct, coClass };
+      })
+      .filter(Boolean);
+
+    return {
+      totalText,
+      computedObtained,
+      computedMax,
+      specialStatus,
+      coList,
+      filledCount,
+      editableCount
+    };
+  }
+
+  function updateSummaryRow() {
+    if (!summaryRowEl) return;
+    const data = getEvaluationData();
+    if (!data) {
+      summaryRowEl.style.display = "none";
+      summaryRowEl.innerHTML = "";
+      return;
+    }
+
     summaryRowEl.style.display = "flex";
     summaryRowEl.innerHTML = "";
 
     const totalPill = document.createElement("span");
     totalPill.className = "quick-summary-pill is-total";
-    totalPill.innerHTML = `<span>Total:</span> <span class="total-val">${totalText}</span>`;
+    totalPill.innerHTML = `<span>Total:</span> <span class="total-val">${data.totalText}</span>`;
     summaryRowEl.appendChild(totalPill);
 
-    Object.keys(coStats)
-      .sort()
-      .forEach((co) => {
-        const stat = coStats[co];
-        if (stat.max <= 0 && stat.obtained <= 0) return;
+    data.coList.forEach((item) => {
+      const pill = document.createElement("span");
+      pill.className = `quick-summary-pill ${item.coClass}`;
 
-        const coNumMatch = co.match(/\d+/);
-        const coClass = coNumMatch ? `co-${((Number(coNumMatch[0]) - 1) % 5) + 1}` : "co-1";
+      if (data.specialStatus) {
+        pill.innerHTML = `<span class="co-tag">${item.co}</span> <span class="co-score">${data.specialStatus}/${formatMark(item.max)}</span>`;
+      } else {
+        pill.innerHTML = `<span class="co-tag">${item.co}</span> <span class="co-score">${formatMark(item.obtained)}/${formatMark(item.max)}</span> <span class="co-pct">(${item.pct}%)</span>`;
+      }
+      summaryRowEl.appendChild(pill);
+    });
+  }
 
-        const pill = document.createElement("span");
-        pill.className = `quick-summary-pill ${coClass}`;
+  function ensureModalExists() {
+    if (modalEl) return modalEl;
+    modalEl = document.createElement("div");
+    modalEl.id = "quickSummaryModal";
+    modalEl.className = "big-eval-backdrop";
+    modalEl.onclick = function (e) {
+      if (e.target === modalEl) {
+        closeBigSummaryModal();
+      }
+    };
+    document.body.appendChild(modalEl);
+    return modalEl;
+  }
 
-        if (specialStatus) {
-          pill.innerHTML = `<span class="co-tag">${co}</span> <span class="co-score">${specialStatus}/${formatMark(stat.max)}</span>`;
-        } else {
-          const pct = stat.max > 0 ? Math.round((stat.obtained / stat.max) * 100) : 0;
-          pill.innerHTML = `<span class="co-tag">${co}</span> <span class="co-score">${formatMark(stat.obtained)}/${formatMark(stat.max)}</span> <span class="co-pct">(${pct}%)</span>`;
+  function closeBigSummaryModal() {
+    if (modalEl) {
+      modalEl.classList.remove("open");
+    }
+  }
+
+  function openBigSummaryModal() {
+    const data = getEvaluationData();
+    if (!data) return;
+    const backdrop = ensureModalExists();
+
+    const parts = data.totalText.split("/");
+    const totalObt = parts[0] ? parts[0].trim() : formatMark(data.computedObtained);
+    const totalDenom = parts[1] ? Number(parts[1].trim()) : data.computedMax;
+    const overallPct =
+      !data.specialStatus && totalDenom > 0 && !Number.isNaN(Number(totalObt))
+        ? Math.round((Number(totalObt) / totalDenom) * 100)
+        : null;
+
+    const coCardsHtml = data.coList
+      .map((item) => {
+        const scoreText = data.specialStatus
+          ? `${data.specialStatus} / ${formatMark(item.max)}`
+          : `${formatMark(item.obtained)} / ${formatMark(item.max)}`;
+        const fillWidth = data.specialStatus ? 0 : Math.min(100, Math.max(0, item.pct));
+        const pctLabel = data.specialStatus ? "Status" : `${item.pct}%`;
+        return `
+          <div class="big-eval-co-card ${item.coClass}">
+            <span class="big-eval-co-badge">${item.co}</span>
+            <div class="big-eval-co-score">${scoreText}</div>
+            <div class="big-eval-co-bar"><div class="big-eval-co-fill" style="width:${fillWidth}%"></div></div>
+            <div class="big-eval-co-pct">${pctLabel}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const hasSave = typeof window.submitStudentData === "function";
+
+    backdrop.innerHTML = `
+      <div class="big-eval-card">
+        <div class="big-eval-header">
+          <button type="button" class="big-eval-close-x" id="bigEvalCloseX" title="Close">&times;</button>
+          <h2>Evaluation Summary</h2>
+          <p>${data.filledCount} of ${data.editableCount} questions completed</p>
+        </div>
+        <div class="big-eval-body">
+          <div class="big-eval-total-box">
+            <div class="big-eval-total-label">Total Obtained Marks</div>
+            <div class="big-eval-total-score">${data.totalText}</div>
+            ${overallPct !== null ? `<div class="big-eval-total-pct">Overall: ${overallPct}%</div>` : ""}
+          </div>
+          <div class="big-eval-co-grid">
+            ${coCardsHtml}
+          </div>
+          <div class="big-eval-actions">
+            <button type="button" class="big-eval-btn-edit" id="bigEvalEditBtn">✏️ Edit Marks</button>
+            <button type="button" class="big-eval-btn-reset" id="bigEvalResetBtn">🔄 Reset & Next Paper</button>
+            ${hasSave ? `<button type="button" class="big-eval-btn-save" id="bigEvalSaveBtn">✔ Save Student</button>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+
+    backdrop.classList.add("open");
+
+    const closeX = document.getElementById("bigEvalCloseX");
+    const editBtn = document.getElementById("bigEvalEditBtn");
+    const modalResetBtn = document.getElementById("bigEvalResetBtn");
+    const modalSaveBtn = document.getElementById("bigEvalSaveBtn");
+
+    if (closeX) closeX.onclick = closeBigSummaryModal;
+    if (editBtn) editBtn.onclick = closeBigSummaryModal;
+    if (modalResetBtn) {
+      modalResetBtn.onclick = function () {
+        closeBigSummaryModal();
+        resetAllMarksInBar();
+      };
+    }
+    if (modalSaveBtn) {
+      modalSaveBtn.onclick = function () {
+        const saved = window.submitStudentData();
+        if (saved !== false) {
+          closeBigSummaryModal();
+          activeIndex = 0;
+          setTimeout(function () {
+            promptForCurrentRow("Student saved", true);
+          }, 50);
         }
-        summaryRowEl.appendChild(pill);
-      });
+      };
+    }
+  }
+
+  function maybeShowCompletionSummary(lastEditedInput) {
+    const data = getEvaluationData();
+    if (!data || data.editableCount === 0) return;
+
+    const targetCount = Math.min(12, data.editableCount);
+    if (data.filledCount < targetCount) return;
+
+    // On EST (13 rows), if user entered 0 on Q12 intending to answer Q13 next, wait until Q13 is entered
+    if (
+      data.editableCount === 13 &&
+      lastEditedInput &&
+      lastEditedInput.id === "Q12_marks" &&
+      Number(lastEditedInput.value) === 0
+    ) {
+      const q13Input = document.getElementById("Q13_marks");
+      if (q13Input && q13Input.value === "") {
+        return;
+      }
+    }
+
+    openBigSummaryModal();
   }
 
   function renderQuickPad() {
@@ -626,6 +992,7 @@
         setStatus(`Added ${value} to ${qName}. All rows filled!`, "success");
       }
     }
+    maybeShowCompletionSummary(input);
     return true;
   }
 
@@ -737,10 +1104,18 @@
     resetBtn.title = "Reset all entered marks";
     resetBtn.onclick = resetAllMarksInBar;
 
+    summaryBtn = document.createElement("button");
+    summaryBtn.type = "button";
+    summaryBtn.className = "quick-ctrl-btn quick-btn-view";
+    summaryBtn.innerHTML = "📊 Summary";
+    summaryBtn.title = "Open Big Total & CO Summary Card";
+    summaryBtn.onclick = openBigSummaryModal;
+
     controls.appendChild(backBtn);
     controls.appendChild(skipBtn);
     controls.appendChild(clearBtn);
     controls.appendChild(resetBtn);
+    controls.appendChild(summaryBtn);
 
     if (typeof window.submitStudentData === "function") {
       submitQuickBtn = document.createElement("button");
@@ -800,6 +1175,15 @@
 
     tbody.addEventListener("input", function () {
       setTimeout(updateSummaryRow, 0);
+    });
+
+    tbody.addEventListener("change", function (e) {
+      if (e.isTrusted && e.target && e.target.matches('input[type="number"]')) {
+        setTimeout(function () {
+          updateSummaryRow();
+          maybeShowCompletionSummary(e.target);
+        }, 0);
+      }
     });
 
     document.addEventListener("click", function (e) {
