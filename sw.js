@@ -1,4 +1,4 @@
-const CACHE_NAME = "co-master-pwa-v2";
+const CACHE_NAME = "co-master-pwa-v3";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -83,7 +83,8 @@ self.addEventListener("fetch", (event) => {
   if (
     req.mode === "navigate" ||
     url.pathname.endsWith(".html") ||
-    url.pathname.endsWith(".js")
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css")
   ) {
     event.respondWith(
       fetch(req)
