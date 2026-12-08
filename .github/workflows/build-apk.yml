@@ -36,7 +36,7 @@ jobs:
         working-directory: mobile-app
         run: |
           node sync-web.mjs
-          npx cap copy android
+          npx cap sync android
 
       - name: Grant execute permission to Gradle wrapper
         working-directory: mobile-app/android
