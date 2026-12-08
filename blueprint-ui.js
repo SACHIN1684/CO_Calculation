@@ -50,6 +50,49 @@
         });
     }
 
+    function hasOrPair() {
+        return OR_SET.has("Q12") && OR_SET.has("Q13") && QUESTIONS.includes("Q12") && QUESTIONS.includes("Q13");
+    }
+
+    function getOrMismatch() {
+        if (!hasOrPair()) return null;
+        const c12 = selectedCOs["Q12"];
+        const c13 = selectedCOs["Q13"];
+        if (c12 && c13 && c12 !== c13) {
+            return { c12, c13 };
+        }
+        return null;
+    }
+
+    function ensureOrMismatchBanner() {
+        let banner = document.getElementById("orMismatchBanner");
+        if (banner) return banner;
+        const tableWrap = document.querySelector(".table-wrap");
+        if (!tableWrap || !tableWrap.parentNode) return null;
+        banner = document.createElement("div");
+        banner.id = "orMismatchBanner";
+        banner.className = "or-mismatch-banner";
+        tableWrap.parentNode.insertBefore(banner, tableWrap.nextSibling);
+        return banner;
+    }
+
+    function updateOrMismatchUI() {
+        const mismatch = getOrMismatch();
+        ["Q12", "Q13"].forEach(q => {
+            const row = document.querySelector(`tr[data-question='${q}']`);
+            if (row) row.classList.toggle("or-mismatch", Boolean(mismatch));
+        });
+        const banner = ensureOrMismatchBanner();
+        if (!banner) return;
+        if (mismatch) {
+            banner.innerHTML = `<i class="fas fa-exclamation-triangle" style="font-size:16px;flex-shrink:0;"></i><span>Q12 (<b>${mismatch.c12}</b>) and Q13 (<b>${mismatch.c13}</b>) COs are not the same! Both optional OR questions must have the same CO.</span>`;
+            banner.classList.add("visible");
+        } else {
+            banner.classList.remove("visible");
+            banner.innerHTML = "";
+        }
+    }
+
     function syncPillVisuals() {
         QUESTIONS.forEach(q => {
             const row = document.querySelector(`tr[data-question='${q}']`);
@@ -70,6 +113,7 @@
                 }
             });
         });
+        updateOrMismatchUI();
         updateProgressSummary();
     }
 
@@ -92,9 +136,10 @@
             fillEl.style.width = `${Math.round((mappedCount / QUESTIONS.length) * 100)}%`;
             fillEl.className = "progress-fill" + (mappedCount === QUESTIONS.length ? " ready" : "");
         }
+        const mismatch = getOrMismatch();
         if (blueprintEl) blueprintEl.textContent = totalBlueprint;
         if (attemptEl) attemptEl.textContent = attemptable;
-        if (proceedBtn) proceedBtn.classList.toggle("ready", mappedCount === QUESTIONS.length);
+        if (proceedBtn) proceedBtn.classList.toggle("ready", mappedCount === QUESTIONS.length && !mismatch);
     }
 
     function persistData(extra) {
@@ -202,6 +247,15 @@
         }
         window.saveSelections();
         animateSlide(labelEl, firstRect, rowEl, wasReveal);
+
+        if (!wasReveal && (question === "Q12" || question === "Q13")) {
+            const mismatch = getOrMismatch();
+            if (mismatch) {
+                setTimeout(() => {
+                    alert(`CO of Q12 (${mismatch.c12}) and Q13 (${mismatch.c13}) are not the same! Both optional questions must have the same CO.`);
+                }, 120);
+            }
+        }
     };
 
     window.resetCO = function (co) {
@@ -232,6 +286,14 @@
                 const row = document.querySelector(`tr[data-question='${firstUnmapped}']`);
                 if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
             }
+            return;
+        }
+
+        const mismatch = getOrMismatch();
+        if (mismatch) {
+            alert(`CO of Q12 (${mismatch.c12}) and Q13 (${mismatch.c13}) are not the same! Please assign the same CO to both Q12 and Q13.`);
+            const q12Row = document.querySelector("tr[data-question='Q12']");
+            if (q12Row) q12Row.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 
