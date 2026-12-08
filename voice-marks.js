@@ -6,7 +6,6 @@
   let scrollBoxEl = null;
   let statusEl = null;
   let hintEl = null;
-  let summaryRowEl = null;
   let modalEl = null;
   let summaryBtn = null;
   let skipBtn = null;
@@ -116,30 +115,31 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        padding-top: 9px;
+        gap: 10px;
+        padding: 12px 2px 4px;
         border-top: 1.5px dashed #cbd5e1;
       }
       .quick-pad-label {
-        font-size: 15.5px;
+        font-size: 15px;
         font-weight: 800;
         color: #0f172a;
-        margin-right: 4px;
+        width: 100%;
+        margin-bottom: 2px;
       }
       .quick-marks-bar button.quick-num-btn {
         margin: 0 !important;
-        min-width: 54px;
-        padding: 10px 14px !important;
+        min-width: 58px;
+        padding: 12px 16px !important;
         font-size: 18px !important;
         font-weight: 800 !important;
-        border-radius: 10px !important;
+        border-radius: 11px !important;
         border: 2px solid #cbd5e1 !important;
         background: #ffffff !important;
         color: #0f172a !important;
         cursor: pointer;
         transition: all 0.12s ease;
         transform: none !important;
-        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
       }
       .quick-marks-bar button.quick-num-btn:hover {
         background: #c01520 !important;
@@ -167,10 +167,10 @@
       }
       .quick-marks-bar button.quick-half-toggle {
         margin: 0 !important;
-        padding: 10px 14px !important;
-        font-size: 15.5px !important;
+        padding: 12px 16px !important;
+        font-size: 16px !important;
         font-weight: 800 !important;
-        border-radius: 10px !important;
+        border-radius: 11px !important;
         border: 2px solid #f59e0b !important;
         background: #fef3c7 !important;
         color: #92400e !important;
@@ -181,71 +181,10 @@
         background: #f59e0b !important;
         color: #ffffff !important;
       }
-      .quick-summary-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 9px;
-        padding-top: 9px;
-        border-top: 1.5px dashed #cbd5e1;
-      }
-      .quick-summary-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 7px 13px;
-        border-radius: 12px;
-        font-size: 16.5px;
-        font-weight: 700;
-        border: 2px solid #cbd5e1;
-        background: #ffffff;
-        color: #0f172a;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-      }
-      .quick-summary-pill.is-total {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-        border-color: #0f172a;
-        color: #ffffff;
-        font-size: 20px;
-        font-weight: 800;
-        padding: 9px 17px;
-        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
-      }
-      .quick-summary-pill.is-total .total-val {
-        color: #fde047;
-      }
-      .quick-summary-pill .co-tag {
-        color: #ffffff;
-        font-size: 13.5px;
-        font-weight: 800;
-        padding: 3px 8px;
-        border-radius: 7px;
-        letter-spacing: 0.4px;
-      }
-      .quick-summary-pill .co-score {
-        font-size: 17px;
-        font-weight: 800;
-      }
-      .quick-summary-pill .co-pct {
-        font-size: 13.5px;
-        font-weight: 700;
-        opacity: 0.85;
-      }
-      /* Creative per-CO color themes */
-      .quick-summary-pill.co-1 { background: #fef2f2; border-color: #f87171; color: #7f1d1d; }
-      .quick-summary-pill.co-1 .co-tag { background: #dc2626; }
-      .quick-summary-pill.co-2 { background: #eff6ff; border-color: #60a5fa; color: #1e3a8a; }
-      .quick-summary-pill.co-2 .co-tag { background: #2563eb; }
-      .quick-summary-pill.co-3 { background: #ecfdf5; border-color: #34d399; color: #064e3b; }
-      .quick-summary-pill.co-3 .co-tag { background: #059669; }
-      .quick-summary-pill.co-4 { background: #f5f3ff; border-color: #a78bfa; color: #4c1d95; }
-      .quick-summary-pill.co-4 .co-tag { background: #7c3aed; }
-      .quick-summary-pill.co-5 { background: #fffbeb; border-color: #fbbf24; color: #78350f; }
-      .quick-summary-pill.co-5 .co-tag { background: #d97706; }
 
       /* Self-contained scrollable table box for clean PC & Mobile row-wise scrolling */
       .quick-table-scroll {
-        max-height: 290px;
+        max-height: 310px;
         overflow-y: auto;
         overflow-x: auto;
         border: 1px solid #cbd5e1;
@@ -275,8 +214,8 @@
       }
       @media (max-width: 600px) {
         .quick-marks-bar {
-          padding: 10px 11px;
-          gap: 8px;
+          padding: 12px 12px;
+          gap: 10px;
           margin: 8px 0 8px;
         }
         .quick-status-text {
@@ -289,40 +228,24 @@
           padding: 7px 10px !important;
           font-size: 12.5px !important;
         }
+        .quick-pad-row {
+          gap: 8px;
+          padding: 10px 0 2px;
+        }
         .quick-pad-label {
           font-size: 14px;
           width: 100%;
           margin-bottom: 2px;
         }
         .quick-marks-bar button.quick-num-btn {
-          min-width: 44px;
-          padding: 8px 10px !important;
-          font-size: 16px !important;
-        }
-        .quick-summary-row {
-          gap: 6px;
-        }
-        .quick-summary-pill.is-total {
-          font-size: 17px;
-          padding: 7px 13px;
-        }
-        .quick-summary-pill {
-          font-size: 14.5px;
-          padding: 5px 9px;
-          gap: 5px;
-        }
-        .quick-summary-pill .co-score {
-          font-size: 15px;
-        }
-        .quick-summary-pill .co-tag {
-          font-size: 11.5px;
-          padding: 2px 6px;
-        }
-        .quick-summary-pill .co-pct {
-          font-size: 12px;
+          flex: 1 0 50px;
+          max-width: 74px;
+          min-width: 48px;
+          padding: 11px 10px !important;
+          font-size: 17px !important;
         }
         .quick-table-scroll {
-          max-height: 220px;
+          max-height: 250px;
         }
         .big-eval-total-score {
           font-size: 30px !important;
@@ -653,36 +576,6 @@
     };
   }
 
-  function updateSummaryRow() {
-    if (!summaryRowEl) return;
-    const data = getEvaluationData();
-    if (!data) {
-      summaryRowEl.style.display = "none";
-      summaryRowEl.innerHTML = "";
-      return;
-    }
-
-    summaryRowEl.style.display = "flex";
-    summaryRowEl.innerHTML = "";
-
-    const totalPill = document.createElement("span");
-    totalPill.className = "quick-summary-pill is-total";
-    totalPill.innerHTML = `<span>Total:</span> <span class="total-val">${data.totalText}</span>`;
-    summaryRowEl.appendChild(totalPill);
-
-    data.coList.forEach((item) => {
-      const pill = document.createElement("span");
-      pill.className = `quick-summary-pill ${item.coClass}`;
-
-      if (data.specialStatus) {
-        pill.innerHTML = `<span class="co-tag">${item.co}</span> <span class="co-score">${data.specialStatus}/${formatMark(item.max)}</span>`;
-      } else {
-        pill.innerHTML = `<span class="co-tag">${item.co}</span> <span class="co-score">${formatMark(item.obtained)}/${formatMark(item.max)}</span> <span class="co-pct">(${item.pct}%)</span>`;
-      }
-      summaryRowEl.appendChild(pill);
-    });
-  }
-
   function ensureModalExists() {
     if (modalEl) return modalEl;
     modalEl = document.createElement("div");
@@ -820,7 +713,6 @@
     const inputs = getEditableInputs();
     if (inputs.length === 0) {
       quickPadEl.style.display = "none";
-      updateSummaryRow();
       return;
     }
 
@@ -882,8 +774,6 @@
         quickPadEl.appendChild(btn);
       }
     }
-
-    updateSummaryRow();
   }
 
   function highlightActiveRow(shouldScroll) {
@@ -1141,13 +1031,8 @@
     quickPadEl.id = "quickMarksPad";
     quickPadEl.className = "quick-pad-row";
 
-    summaryRowEl = document.createElement("div");
-    summaryRowEl.id = "quickMarksSummary";
-    summaryRowEl.className = "quick-summary-row";
-
     barEl.appendChild(topRow);
     barEl.appendChild(quickPadEl);
-    barEl.appendChild(summaryRowEl);
 
     // Ensure table sits inside a self-contained scrollable container right below #quickMarksBar
     if (table.parentElement && table.parentElement.style.overflowX === "auto") {
@@ -1173,14 +1058,9 @@
       }
     });
 
-    tbody.addEventListener("input", function () {
-      setTimeout(updateSummaryRow, 0);
-    });
-
     tbody.addEventListener("change", function (e) {
       if (e.isTrusted && e.target && e.target.matches('input[type="number"]')) {
         setTimeout(function () {
-          updateSummaryRow();
           maybeShowCompletionSummary(e.target);
         }, 0);
       }
@@ -1195,8 +1075,6 @@
             if (inputs.length > 0 && inputs.every((inp) => inp.value === "")) {
               activeIndex = 0;
               promptForCurrentRow(null, true);
-            } else {
-              updateSummaryRow();
             }
           }, 50);
         }
