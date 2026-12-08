@@ -106,7 +106,10 @@
       width: 150px;
       margin-left: auto;
       margin-right: auto;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
     }
 
     .header-logo-left {
@@ -162,6 +165,16 @@
 
     .btn-contact:hover {
       background: #3e8e41;
+      transform: translateY(-2px);
+    }
+
+    .btn-guide {
+      background: #7c3aed;
+      color: var(--white);
+    }
+
+    .btn-guide:hover {
+      background: #5b21b6;
       transform: translateY(-2px);
     }
 
@@ -370,7 +383,7 @@
 <body>
   <div class="header">
     <div class="header-content"></div>
-    <img class="header-logo-center" src="logo2.png" alt="CO-Master Logo for Exam Portal">
+    <img class="header-logo-center" src="co-master-logo.png" alt="CO-Master Logo for Exam Portal">
     <img class="header-logo-left" src="Logo.png" alt="Chandigarh University Logo">
     <h1>Welcome to Chandigarh University Examination</h1> 
     <h1>CO-MASTER</h1>
@@ -416,6 +429,9 @@
   <div class="quick-links">
     <a href="https://staff.cuchd.in/" class="btn btn-staff" target="_blank">
       <i class="fas fa-user-tie"></i> Staff Portal
+    </a>
+    <a href="CO-MASTER_User_Guidelines.pdf" class="btn btn-guide" target="_blank" rel="noopener">
+      <i class="fas fa-file-pdf"></i> User Guidelines (PDF)
     </a>
     <a href="Contact.html" class="btn btn-contact">
       <i class="fas fa-envelope"></i> Contact Us
