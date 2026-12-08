@@ -50,6 +50,8 @@
         });
     }
 
+    let pendingOrConflict = null;
+
     function hasOrPair() {
         return OR_SET.has("Q12") && OR_SET.has("Q13") && QUESTIONS.includes("Q12") && QUESTIONS.includes("Q13");
     }
@@ -80,12 +82,17 @@
         const mismatch = getOrMismatch();
         ["Q12", "Q13"].forEach(q => {
             const row = document.querySelector(`tr[data-question='${q}']`);
-            if (row) row.classList.toggle("or-mismatch", Boolean(mismatch));
+            const isConflictRow = Boolean(mismatch) || (pendingOrConflict && pendingOrConflict.question === q);
+            if (row) row.classList.toggle("or-mismatch", isConflictRow);
         });
         const banner = ensureOrMismatchBanner();
         if (!banner) return;
         if (mismatch) {
             banner.innerHTML = `<i class="fas fa-exclamation-triangle" style="font-size:16px;flex-shrink:0;"></i><span>Q12 (<b>${mismatch.c12}</b>) and Q13 (<b>${mismatch.c13}</b>) COs are not the same! Both optional OR questions must have the same CO.</span>`;
+            banner.classList.add("visible");
+        } else if (pendingOrConflict) {
+            const c = pendingOrConflict;
+            banner.innerHTML = `<i class="fas fa-exclamation-triangle" style="font-size:16px;flex-shrink:0;"></i><span>${c.question} is on hold: <b>${c.attemptedCO}</b> is not the same as ${c.otherQ} (<b>${c.otherCO}</b>). Select <b>${c.otherCO}</b> for ${c.question}, or unselect ${c.otherQ} first.</span>`;
             banner.classList.add("visible");
         } else {
             banner.classList.remove("visible");
@@ -236,6 +243,23 @@
         }
         const labelEl = checkbox.closest(".co-pill-label");
         const rowEl = checkbox.closest("tr.q-row");
+
+        if (checkbox.checked && hasOrPair() && (question === "Q12" || question === "Q13")) {
+            const otherQ = question === "Q12" ? "Q13" : "Q12";
+            const otherCO = selectedCOs[otherQ];
+            if (otherCO && otherCO !== co) {
+                checkbox.checked = false;
+                pendingOrConflict = { question, attemptedCO: co, otherQ, otherCO };
+                syncPillVisuals();
+                alert(`CO of ${question} (${co}) and ${otherQ} (${otherCO}) is not the same! ${question} will remain on hold until you select ${otherCO} (or unselect ${otherQ} first).`);
+                return;
+            }
+        }
+
+        if (question === "Q12" || question === "Q13") {
+            pendingOrConflict = null;
+        }
+
         const firstRect = labelEl ? labelEl.getBoundingClientRect() : null;
         let wasReveal = false;
 
@@ -247,18 +271,10 @@
         }
         window.saveSelections();
         animateSlide(labelEl, firstRect, rowEl, wasReveal);
-
-        if (!wasReveal && (question === "Q12" || question === "Q13")) {
-            const mismatch = getOrMismatch();
-            if (mismatch) {
-                setTimeout(() => {
-                    alert(`CO of Q12 (${mismatch.c12}) and Q13 (${mismatch.c13}) are not the same! Both optional questions must have the same CO.`);
-                }, 120);
-            }
-        }
     };
 
     window.resetCO = function (co) {
+        pendingOrConflict = null;
         Object.keys(selectedCOs).forEach(q => {
             if (selectedCOs[q] === co) delete selectedCOs[q];
         });
@@ -266,6 +282,7 @@
     };
 
     window.resetAll = function () {
+        pendingOrConflict = null;
         selectedCOs = {};
         questionMarks = {};
         coWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
