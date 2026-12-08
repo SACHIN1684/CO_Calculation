@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CO-MASTER</string>
+    <string name="title_activity_main">CO-MASTER</string>
+    <string name="package_name">in.edu.cu.comaster</string>
+    <string name="custom_url_scheme">in.edu.cu.comaster</string>
+</resources>

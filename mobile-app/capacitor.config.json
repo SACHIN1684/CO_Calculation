@@ -1,0 +1,11 @@
+{
+  "appId": "in.edu.cu.comaster",
+  "appName": "CO-MASTER",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

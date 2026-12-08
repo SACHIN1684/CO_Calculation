@@ -1,0 +1,65 @@
+name: Build CO-MASTER Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Capacitor dependencies
+        working-directory: mobile-app
+        run: npm ci
+
+      - name: Sync portal web files into Capacitor Android
+        working-directory: mobile-app
+        run: |
+          node sync-web.mjs
+          npx cap copy android
+
+      - name: Grant execute permission to Gradle wrapper
+        working-directory: mobile-app/android
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        working-directory: mobile-app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename output APK
+        run: |
+          cp mobile-app/android/app/build/outputs/apk/debug/app-debug.apk CO-MASTER.apk
+          ls -lh CO-MASTER.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CO-MASTER-APK
+          path: CO-MASTER.apk
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "CO-MASTER Android App (APK)" --notes "Official Android APK of the CO-MASTER Portal with identical look, calculators, Quick-Marks Pad, Student List, and Excel/CSV export."
+          gh release upload android-latest CO-MASTER.apk --clobber

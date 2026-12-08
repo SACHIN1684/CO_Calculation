@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#c01520" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <script src="pwa-register.js" defer></script>
   <title>CO-MASTER | Chandigarh University CO Calculation Portal</title>
   <meta name="description" content="CO-MASTER by Dr. Sachin Chawla (ECE Department, Chandigarh University) — Calculate Course Outcomes (CO1-CO5) for End Semester (EST) and Mid Semester (MST) exams with or without student lists." />
   <meta name="keywords" content="CO-MASTER, CO Calculator, Course Outcome Calculation, Chandigarh University, EST CO Calculator, MST CO Calculator, OBE, Dr. Sachin Chawla" />
@@ -175,6 +181,16 @@
 
     .btn-guide:hover {
       background: #5b21b6;
+      transform: translateY(-2px);
+    }
+
+    .btn-install {
+      background: #ea580c;
+      color: var(--white);
+    }
+
+    .btn-install:hover {
+      background: #c2410c;
       transform: translateY(-2px);
     }
 
@@ -433,6 +449,9 @@
     <a href="CO-MASTER_User_Guidelines.pdf" class="btn btn-guide" target="_blank" rel="noopener">
       <i class="fas fa-file-pdf"></i> User Guidelines (PDF)
     </a>
+    <button type="button" id="installAppBtn" class="btn btn-install">
+      <i class="fas fa-mobile-alt"></i> Install Mobile App
+    </button>
     <a href="Contact.html" class="btn btn-contact">
       <i class="fas fa-envelope"></i> Contact Us
     </a>
