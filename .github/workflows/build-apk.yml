@@ -44,22 +44,39 @@ jobs:
 
       - name: Build Debug APK
         working-directory: mobile-app/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon -PappVersionCode=${{ github.run_number }} -PappVersionName=1.0.${{ github.run_number }}
 
-      - name: Rename output APK
+      - name: Rename APK and write update manifest
         run: |
           cp mobile-app/android/app/build/outputs/apk/debug/app-debug.apk CO-MASTER.apk
-          ls -lh CO-MASTER.apk
+          python3 - <<'PY'
+          import json, os
+          msg = os.environ.get("COMMIT_MSG", "Latest CO-MASTER portal update").strip().splitlines()[0]
+          data = {
+              "versionCode": int("${{ github.run_number }}"),
+              "versionName": "1.0.${{ github.run_number }}",
+              "notes": msg,
+              "apkUrl": "https://github.com/${{ github.repository }}/releases/download/android-latest/CO-MASTER.apk"
+          }
+          with open("version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          print("Generated version.json:", data)
+          PY
+          ls -lh CO-MASTER.apk version.json
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: CO-MASTER-APK
-          path: CO-MASTER.apk
+          path: |
+            CO-MASTER.apk
+            version.json
 
-      - name: Publish APK to GitHub Releases
+      - name: Publish APK and update manifest to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "CO-MASTER Android App (APK)" --notes "Official Android APK of the CO-MASTER Portal with identical look, calculators, Quick-Marks Pad, Student List, and Excel/CSV export."
-          gh release upload android-latest CO-MASTER.apk --clobber
+          gh release upload android-latest CO-MASTER.apk version.json --clobber
