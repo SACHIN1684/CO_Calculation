@@ -1,7 +1,9 @@
-const CACHE_NAME = "co-master-pwa-v1";
+const CACHE_NAME = "co-master-pwa-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./blueprint-ui.css",
+  "./blueprint-ui.js",
   "./EST_CO_Calc_WOL.html",
   "./EST_CO_Calc.html",
   "./EST_CO_Calc_WL.html",

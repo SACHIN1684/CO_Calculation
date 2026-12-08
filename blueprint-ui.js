@@ -1,0 +1,258 @@
+(function () {
+    const cfg = window.CO_BLUEPRINT_CONFIG;
+    if (!cfg) return;
+
+    const QUESTIONS = cfg.questions;
+    const COS = ["CO1", "CO2", "CO3", "CO4", "CO5"];
+    const OR_SET = new Set(cfg.orQuestions || []);
+    const OPTIONAL_DEDUCTION = Number(cfg.optionalDeduction || 0);
+
+    let selectedCOs = {};
+    let questionMarks = {};
+    let coWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+
+    function loadInitialState() {
+        if (cfg.storageMode === "bundle") {
+            const raw = JSON.parse(localStorage.getItem(cfg.pageId) || "null") || {};
+            selectedCOs = raw.selectedCOs || {};
+            questionMarks = raw.questionMarks || {};
+            coWeights = raw.coWeights || { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+        } else {
+            selectedCOs = JSON.parse(localStorage.getItem(`selectedCOs_${cfg.pageId}`) || "null") || {};
+            questionMarks = JSON.parse(localStorage.getItem(`questionMarks_${cfg.pageId}`) || "null") || {};
+            coWeights = JSON.parse(localStorage.getItem(`coWeights_${cfg.pageId}`) || "null") || { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+        }
+        applyDefaultMarksIfEmpty();
+    }
+
+    function applyDefaultMarksIfEmpty() {
+        QUESTIONS.forEach(q => {
+            if (questionMarks[q] === undefined || questionMarks[q] === null) {
+                questionMarks[q] = cfg.defaultMarks[q] ?? 0;
+            }
+        });
+    }
+
+    function getQuestionMarkValue(q) {
+        const sel = document.querySelector(`tr[data-question='${q}'] select`);
+        return sel ? (parseInt(sel.value, 10) || 0) : (parseInt(questionMarks[q], 10) || 0);
+    }
+
+    function recomputeAllWeights() {
+        coWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+        QUESTIONS.forEach(q => {
+            const m = getQuestionMarkValue(q);
+            questionMarks[q] = m;
+            const co = selectedCOs[q];
+            if (co && Object.prototype.hasOwnProperty.call(coWeights, co)) {
+                coWeights[co] += m;
+            }
+        });
+    }
+
+    function syncPillVisuals() {
+        QUESTIONS.forEach(q => {
+            COS.forEach(co => {
+                const cb = document.querySelector(`input[data-question='${q}'][data-co='${co}']`);
+                if (!cb) return;
+                const isChecked = selectedCOs[q] === co;
+                cb.checked = isChecked;
+                cb.disabled = false;
+                const label = cb.closest(".co-pill-label");
+                if (label) {
+                    label.classList.toggle("checked", isChecked);
+                }
+            });
+        });
+        updateProgressSummary();
+    }
+
+    function updateProgressSummary() {
+        const mappedCount = Object.keys(selectedCOs).filter(q => COS.includes(selectedCOs[q])).length;
+        const totalBlueprint = QUESTIONS.reduce((sum, q) => sum + getQuestionMarkValue(q), 0);
+        const attemptable = Math.max(0, totalBlueprint - OPTIONAL_DEDUCTION);
+
+        const countEl = document.getElementById("mappedCountLabel");
+        const fillEl = document.getElementById("mappedProgressFill");
+        const blueprintEl = document.getElementById("blueprintTotalVal");
+        const attemptEl = document.getElementById("attemptTotalVal");
+        const proceedBtn = document.getElementById("proceedBtn");
+
+        if (countEl) {
+            countEl.textContent = `${mappedCount} / ${QUESTIONS.length} Questions Mapped`;
+            countEl.className = "progress-count" + (mappedCount === QUESTIONS.length ? " ready" : "");
+        }
+        if (fillEl) {
+            fillEl.style.width = `${Math.round((mappedCount / QUESTIONS.length) * 100)}%`;
+            fillEl.className = "progress-fill" + (mappedCount === QUESTIONS.length ? " ready" : "");
+        }
+        if (blueprintEl) blueprintEl.textContent = totalBlueprint;
+        if (attemptEl) attemptEl.textContent = attemptable;
+        if (proceedBtn) proceedBtn.classList.toggle("ready", mappedCount === QUESTIONS.length);
+    }
+
+    function persistData(extra) {
+        if (cfg.storageMode === "bundle") {
+            const payload = {
+                selectedCOs,
+                questionMarks,
+                coWeights,
+                resetPressed: "false",
+                ...(extra || {})
+            };
+            localStorage.setItem(cfg.pageId, JSON.stringify(payload));
+        } else {
+            localStorage.setItem(`selectedCOs_${cfg.pageId}`, JSON.stringify(selectedCOs));
+            localStorage.setItem(`questionMarks_${cfg.pageId}`, JSON.stringify(questionMarks));
+            localStorage.setItem(`coWeights_${cfg.pageId}`, JSON.stringify(coWeights));
+        }
+    }
+
+    function updateCOWeights() {
+        const display = document.getElementById("coWeightage");
+        if (!display) return;
+        const totalBlueprint = Math.max(1, QUESTIONS.reduce((sum, q) => sum + getQuestionMarkValue(q), 0));
+
+        let html = `
+            <div class="weight-header">
+                <h3><i class="fas fa-chart-pie" style="color:#7c3aed;margin-right:6px;"></i>Total CO Weightage</h3>
+                <span style="font-size:12px;color:#64748b;font-weight:600;">Blueprint Total: ${totalBlueprint} marks</span>
+            </div>
+            <div class="co-cards-grid">
+        `;
+
+        COS.forEach((co, idx) => {
+            const marks = coWeights[co] || 0;
+            const pct = Math.round((marks / totalBlueprint) * 100);
+            html += `
+                <div class="co-weight-card c-${idx + 1} ${marks > 0 ? "has-marks" : ""}">
+                    <div class="cw-top">
+                        <span class="cw-tag">${co}</span>
+                        <button type="button" class="cw-clear" onclick="resetCO('${co}')" title="Clear ${co}">
+                            <i class="fas fa-times"></i> Reset
+                        </button>
+                    </div>
+                    <div class="cw-marks">${marks} <span style="font-size:12px;font-weight:600;color:#64748b;">marks</span></div>
+                    <div class="cw-sub">${pct}% of paper</div>
+                    <div class="cw-bar"><div class="cw-bar-fill" style="width:${pct}%"></div></div>
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+        display.innerHTML = html;
+    }
+
+    window.saveSelections = function () {
+        recomputeAllWeights();
+        persistData();
+        syncPillVisuals();
+        updateCOWeights();
+    };
+
+    window.toggleSelection = function (question, co, checkbox) {
+        const marks = getQuestionMarkValue(question);
+        if (marks === 0) {
+            alert("Please enter marks first.");
+            checkbox.checked = false;
+            return;
+        }
+        if (checkbox.checked) {
+            selectedCOs[question] = co;
+        } else if (selectedCOs[question] === co) {
+            delete selectedCOs[question];
+        }
+        window.saveSelections();
+    };
+
+    window.resetCO = function (co) {
+        Object.keys(selectedCOs).forEach(q => {
+            if (selectedCOs[q] === co) delete selectedCOs[q];
+        });
+        window.saveSelections();
+    };
+
+    window.resetAll = function () {
+        selectedCOs = {};
+        questionMarks = {};
+        coWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+        applyDefaultMarksIfEmpty();
+        document.querySelectorAll("tr[data-question] select").forEach(select => {
+            const q = select.closest("tr").getAttribute("data-question");
+            select.value = questionMarks[q] ?? 0;
+        });
+        window.saveSelections();
+    };
+
+    window.saveAndProceed = function () {
+        const mappedCount = Object.keys(selectedCOs).filter(q => COS.includes(selectedCOs[q])).length;
+        if (mappedCount < QUESTIONS.length) {
+            alert(`Please map all ${QUESTIONS.length} questions to a CO before proceeding.`);
+            const firstUnmapped = QUESTIONS.find(q => !selectedCOs[q]);
+            if (firstUnmapped) {
+                const row = document.querySelector(`tr[data-question='${firstUnmapped}']`);
+                if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+        }
+
+        recomputeAllWeights();
+        if (cfg.storageMode === "split") {
+            const usedCOs = COS.filter(co => (coWeights[co] || 0) > 0);
+            localStorage.setItem("usedCOs", JSON.stringify(usedCOs));
+            persistData();
+        } else {
+            persistData({ questionOrder: [...QUESTIONS] });
+        }
+        window.location.href = cfg.nextUrl;
+    };
+
+    window.mainPage = function () {
+        window.location.href = "index.html";
+    };
+
+    function renderRows() {
+        const tbody = document.getElementById("matrixBody");
+        if (!tbody) return;
+        const sectionHeaders = cfg.sectionHeaders || {};
+        let rowsHtml = "";
+
+        QUESTIONS.forEach(q => {
+            if (sectionHeaders[q]) {
+                rowsHtml += `<tr class="section-divider"><td colspan="7">${sectionHeaders[q]}</td></tr>`;
+            }
+            const orTag = OR_SET.has(q) ? `<span class="q-or-tag">OR</span>` : "";
+            const val = questionMarks[q] ?? cfg.defaultMarks[q] ?? 0;
+            const opts = Array.from({ length: 11 }, (_, i) =>
+                `<option value="${i}" ${i === Number(val) ? "selected" : ""}>${i}</option>`
+            ).join("");
+
+            rowsHtml += `<tr class="q-row" data-question="${q}">`;
+            rowsHtml += `<td class="q-cell">${q}${orTag}</td>`;
+            rowsHtml += `<td><select class="marks-select" onchange="saveSelections()">${opts}</select></td>`;
+            COS.forEach((co, cIdx) => {
+                rowsHtml +=
+                    `<td><label class="co-pill-label co-${cIdx + 1}">` +
+                    `<input type="checkbox" data-question="${q}" data-co="${co}" onchange="toggleSelection('${q}', '${co}', this)">` +
+                    `<span>${co}</span></label></td>`;
+            });
+            rowsHtml += `</tr>`;
+        });
+
+        tbody.innerHTML = rowsHtml;
+    }
+
+    function init() {
+        loadInitialState();
+        renderRows();
+        recomputeAllWeights();
+        syncPillVisuals();
+        updateCOWeights();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+})();

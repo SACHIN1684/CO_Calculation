@@ -21,294 +21,94 @@
       gtag('js', new Date());
       gtag('config', 'G-TF0N7FGC2W');
     </script>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(to bottom, red, rgb(100, 34, 255));
-            color: white;
-        }
-        h1 {
-            font-size: 36px;
-            font-weight: bold;
-            margin-top: 20px;
-        }
-        h3 {
-            font-size: 25px;
-            color: rgb(50, 50, 200);
-            font-weight: bold;
-            margin-top: 20px;
-        }
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-            width: 80%;
-            margin: 20px auto;
-            color: black;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: #f1f1f1;
-            border-radius: 8px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: center;
-            font-size: 16px;
-        }
-        th {
-            background-color: #c01520;
-            color: white;
-        }
-        button {
-            margin-top: 15px;
-            padding: 12px 20px;
-            background-color: #c01520;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        button:hover {
-            background-color: #0d47a1;
-            transform: scale(1.05);
-        }
-        .reset-btn {
-            background-color: #d32f2f;
-        }
-        .reset-btn:hover {
-            background-color: #b71c1c;
-        }
-        #coWeightage p {
-            font-size: 18px;
-            font-weight: bold;
-        }
-        @media (max-width: 600px) {
-            th, td {
-                font-size: 14px;
-                padding: 8px;
-            }
-            .container {
-                width: 95%;
-                padding: 15px;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="blueprint-ui.css">
     <script>
-        // Use page-specific keys for localStorage
-        const PAGE_ID = "WL3";
-        
-        let selectedCOs = JSON.parse(localStorage.getItem(`selectedCOs_${PAGE_ID}`)) || {};
-        let questionMarks = JSON.parse(localStorage.getItem(`questionMarks_${PAGE_ID}`)) || {};
-        let coWeights = JSON.parse(localStorage.getItem(`coWeights_${PAGE_ID}`)) || { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
-
-        function toggleSelection(question, co, checkbox) {
-            let marks = document.querySelector(`tr[data-question='${question}'] select`).value;
-            if (marks == 0) {
-                alert("Please enter marks first.");
-                checkbox.checked = false;
-                return;
+        window.CO_BLUEPRINT_CONFIG = {
+            pageId: "WL3",
+            storageMode: "split",
+            questions: ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13"],
+            defaultMarks: { Q1: 2, Q2: 2, Q3: 2, Q4: 2, Q5: 2, Q6: 5, Q7: 5, Q8: 5, Q9: 5, Q10: 10, Q11: 10, Q12: 10, Q13: 10 },
+            orQuestions: ["Q12", "Q13"],
+            optionalDeduction: 10,
+            nextUrl: "EST_CO_Calc.html",
+            sectionHeaders: {
+                Q1: "SECTION A — Short Questions (5 × 2 = 10 Marks)",
+                Q6: "SECTION B — Medium Questions (4 × 5 = 20 Marks)",
+                Q10: "SECTION C — Long Questions (Q10 & Q11 Compulsory; Q12 OR Q13 Optional)"
             }
-            if (checkbox.checked) {
-                if (selectedCOs[question]) {
-                    let prevCO = selectedCOs[question];
-                    document.querySelector(`input[data-question='${question}'][data-co='${prevCO}']`).checked = false;
-                    coWeights[prevCO] -= questionMarks[question] || 0;
-                }
-                selectedCOs[question] = co;
-                coWeights[co] += parseInt(marks);
-            } else {
-                coWeights[selectedCOs[question]] -= questionMarks[question] || 0;
-                delete selectedCOs[question];
-            }
-            disableOtherCOs(question, co);
-            saveSelections();
-        }
-
-        function disableOtherCOs(question, selectedCo) {
-            document.querySelectorAll(`input[data-question='${question}']`).forEach(checkbox => {
-                checkbox.disabled = checkbox.getAttribute('data-co') !== selectedCo && checkbox.checked ? false : !!selectedCOs[question];
-            });
-        }
-  
-        function saveSelections() {
-            document.querySelectorAll("tr[data-question]").forEach(row => {
-                let qId = row.getAttribute("data-question");
-                let markValue = parseInt(row.querySelector("select").value) || 0;
-                if (selectedCOs[qId]) {
-                    coWeights[selectedCOs[qId]] -= questionMarks[qId] || 0;
-                    coWeights[selectedCOs[qId]] += markValue;
-                }
-                questionMarks[qId] = markValue;
-            });
-            localStorage.setItem(`selectedCOs_${PAGE_ID}`, JSON.stringify(selectedCOs));
-            localStorage.setItem(`questionMarks_${PAGE_ID}`, JSON.stringify(questionMarks));
-            localStorage.setItem(`coWeights_${PAGE_ID}`, JSON.stringify(coWeights));
-            updateCOWeights();
-        }
-
-        function updateCOWeights() {
-            let display = document.getElementById("coWeightage");
-            display.innerHTML = "<h3>Total CO Weightage</h3><p>" +
-                Object.keys(coWeights).map(co => `<b>${co}:</b> <span style="color: red;">${coWeights[co]} marks</span>`).join(' || ') + "</p>";
-        }
-
-        function resetCO(co) {
-            document.querySelectorAll(`input[data-co='${co}']`).forEach(checkbox => checkbox.checked = false);
-            Object.keys(selectedCOs).forEach(q => {
-                if (selectedCOs[q] === co) delete selectedCOs[q];
-            });
-            coWeights[co] = 0;
-            saveSelections();
-            document.querySelectorAll(`input[data-co='${co}']`).forEach(checkbox => checkbox.disabled = false);
-            updateCOWeights();
-        }
-
-        function resetAll() {
-            localStorage.removeItem(`selectedCOs_${PAGE_ID}`);
-            localStorage.removeItem(`questionMarks_${PAGE_ID}`);
-            localStorage.removeItem(`coWeights_${PAGE_ID}`);
-            selectedCOs = {};
-            questionMarks = {};
-            coWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
-            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-                checkbox.checked = false;
-                checkbox.disabled = false;
-            });
-            // Set default marks again after reset
-            setDefaultMarks();
-            document.querySelectorAll('select').forEach(select => {
-                let question = select.closest('tr').getAttribute('data-question');
-                select.value = questionMarks[question] || 0;
-            });
-            updateCOWeights();
-        }
-
-        function setDefaultMarks() {
-            // Only set defaults if questionMarks is empty
-            if (Object.keys(questionMarks).length === 0) {
-                ["Q1", "Q2", "Q3", "Q4", "Q5"].forEach(q => questionMarks[q] = 2);
-                ["Q6", "Q7", "Q8", "Q9"].forEach(q => questionMarks[q] = 5);
-                ["Q10", "Q11", "Q12", "Q13"].forEach(q => questionMarks[q] = 10);
-            }
-        }
-
-        function saveAndProceed() {
-            if (Object.keys(selectedCOs).length < 13) {
-                alert("Please map all questions to a CO before submitting.");
-                return;
-            }
-            
-            // Determine which COs are actually used
-            let usedCOs = [];
-            Object.keys(coWeights).forEach(co => {
-                if (coWeights[co] > 0) {
-                    usedCOs.push(co);
-                }
-            });
-            
-            // Store the used COs in localStorage
-            localStorage.setItem("usedCOs", JSON.stringify(usedCOs));
-            
-            saveSelections();
-            window.location.href = "EST_CO_Calc.html";
-        }
-
-        function mainPage() {
-            window.location.href = "index.html";
-        }
-
-        function restoreSelections() {
-            Object.keys(selectedCOs).forEach(question => {
-                let co = selectedCOs[question];
-                let checkbox = document.querySelector(`input[data-question='${question}'][data-co='${co}']`);
-                if (checkbox) checkbox.checked = true;
-            });
-            Object.keys(questionMarks).forEach(question => {
-                let select = document.querySelector(`tr[data-question='${question}'] select`);
-                if (select) select.value = questionMarks[question];
-            });
-        }
-
-        window.onload = function () {
-            let resetPressed = localStorage.getItem("resetPressed");
-    
-            // Set default marks before restoring selections
-            setDefaultMarks();
-
-            // If reset was not pressed, disable checkboxes
-            if (resetPressed === "false") {
-                document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-                    checkbox.disabled = true;
-                });
-            } else {
-                // If reset was pressed, enable checkboxes
-                document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-                    checkbox.disabled = false;
-                });
-                // Reset the flag for future use
-                localStorage.setItem("resetPressed", "false");
-            }
-
-            // Apply default marks to select elements if no prior selections
-            document.querySelectorAll('select').forEach(select => {
-                let question = select.closest('tr').getAttribute('data-question');
-                if (questionMarks[question] !== undefined) {
-                    select.value = questionMarks[question];
-                }
-            });
-
-            restoreSelections();
-            updateCOWeights();
         };
     </script>
+    <script src="blueprint-ui.js" defer></script>
 </head>
 <body>
-    <h1>Welcome to Chandigarh University Exams</h1>
-    <button onclick="mainPage()" style="background-color: green; color: white; padding: 10px 20px; border: none; border-radius: 5px;">
-        Go to DashBoard
-    </button>
-    <div class="container">
-        <table>
-            <tr>
-                <th>Questions</th>
-                <th>Marks</th>
-                <th>CO1</th>
-                <th>CO2</th>
-                <th>CO3</th>
-                <th>CO4</th>
-                <th>CO5</th>
-            </tr>
-            <script>
-                const questions = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13"];
-                questions.forEach(q => {
-                    document.write(`<tr data-question="${q}"><td>${q}</td><td><select onchange="saveSelections()">${Array.from({ length: 11 }, (_, i) => `<option value="${i}">${i}</option>`).join('')}</select></td>`);
-                    ["CO1", "CO2", "CO3", "CO4", "CO5"].forEach(co => {
-                        document.write(`<td><input type='checkbox' data-question='${q}' data-co='${co}' onchange="toggleSelection('${q}', '${co}', this)"></td>`);
-                    });
-                    document.write(`</tr>`);
-                });
-            </script>
-        </table>
-        <br>
-        <div id="coWeightage"></div>
-        <br>
-        <button onclick="resetCO('CO1')">Reset CO1</button>
-        <button onclick="resetCO('CO2')">Reset CO2</button>
-        <button onclick="resetCO('CO3')">Reset CO3</button>
-        <button onclick="resetCO('CO4')">Reset CO4</button>
-        <button onclick="resetCO('CO5')">Reset CO5</button>
-        <button onclick="resetAll()">Reset All</button>
-        <button onclick="saveAndProceed()">Proceed Without Students List</button>
-    </div>
+    <header class="hero-bar">
+        <div class="hero-inner">
+            <div class="hero-brand">
+                <img class="hero-logo" src="co-master-logo.png" alt="CO-MASTER">
+                <div>
+                    <div class="hero-badge"><i class="fas fa-sliders-h"></i> END SEMESTER EXAM • STEP 1 OF 2</div>
+                    <div class="hero-title">Question Paper &amp; CO Blueprint</div>
+                    <div class="hero-sub">Set max marks &amp; assign CO1–CO5 for each question (Calculator-Only Mode)</div>
+                </div>
+            </div>
+            <button type="button" class="dash-btn" onclick="mainPage()">
+                <i class="fas fa-home"></i> Go to DashBoard
+            </button>
+        </div>
+    </header>
+
+    <main class="main-wrap">
+        <section class="panel">
+            <div class="status-strip">
+                <div class="progress-info">
+                    <div class="progress-top">
+                        <span>Question Mapping Progress</span>
+                        <span id="mappedCountLabel" class="progress-count">0 / 13 Questions Mapped</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="mappedProgressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div class="paper-stats">
+                    <div class="stat-chip">Blueprint: <strong id="blueprintTotalVal">70</strong> Marks</div>
+                    <div class="stat-chip">Attemptable (OR Q12/Q13): <strong id="attemptTotalVal">60</strong> Marks</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="co-matrix">
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th>Max Marks</th>
+                            <th class="th-co1">CO1</th>
+                            <th class="th-co2">CO2</th>
+                            <th class="th-co3">CO3</th>
+                            <th class="th-co4">CO4</th>
+                            <th class="th-co5">CO5</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrixBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="coWeightage"></section>
+
+        <section class="panel">
+            <div class="action-bar">
+                <div class="reset-group">
+                    <button type="button" class="btn-action btn-reset-all" onclick="resetAll()">
+                        <i class="fas fa-rotate-left"></i> Reset All
+                    </button>
+                </div>
+                <button type="button" id="proceedBtn" class="btn-action btn-proceed" onclick="saveAndProceed()">
+                    Proceed Without Students List <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

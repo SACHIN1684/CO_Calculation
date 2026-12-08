@@ -17,6 +17,8 @@ const staticFiles = [
   "MST_CO_Calc_WL.html",
   "MST_CO_Calc_WL2.html",
   "Contact.html",
+  "blueprint-ui.css",
+  "blueprint-ui.js",
   "voice-marks.js",
   "pwa-register.js",
   "co-master-logo.png",
