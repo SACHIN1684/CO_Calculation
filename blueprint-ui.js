@@ -52,10 +52,16 @@
 
     function syncPillVisuals() {
         QUESTIONS.forEach(q => {
+            const row = document.querySelector(`tr[data-question='${q}']`);
+            const activeCO = selectedCOs[q];
+            const hasSel = Boolean(activeCO && COS.includes(activeCO));
+            if (row) {
+                row.classList.toggle("has-selection", hasSel);
+            }
             COS.forEach(co => {
                 const cb = document.querySelector(`input[data-question='${q}'][data-co='${co}']`);
                 if (!cb) return;
-                const isChecked = selectedCOs[q] === co;
+                const isChecked = activeCO === co;
                 cb.checked = isChecked;
                 cb.disabled = false;
                 const label = cb.closest(".co-pill-label");
@@ -150,6 +156,32 @@
         updateCOWeights();
     };
 
+    function animateSlide(labelEl, firstRect, rowEl, isReveal) {
+        if (!labelEl || !firstRect) return;
+        const lastRect = labelEl.getBoundingClientRect();
+        const dx = firstRect.left - lastRect.left;
+
+        if (isReveal && rowEl) {
+            rowEl.classList.remove("just-revealed");
+            void rowEl.offsetWidth;
+            rowEl.classList.add("just-revealed");
+            setTimeout(() => rowEl.classList.remove("just-revealed"), 280);
+        }
+
+        if (Math.abs(dx) < 2) return;
+        labelEl.style.transition = "none";
+        labelEl.style.transform = `translateX(${dx}px)`;
+        void labelEl.offsetWidth;
+        requestAnimationFrame(() => {
+            labelEl.style.transition = "transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
+            labelEl.style.transform = "translateX(0)";
+            setTimeout(() => {
+                labelEl.style.transition = "";
+                labelEl.style.transform = "";
+            }, 360);
+        });
+    }
+
     window.toggleSelection = function (question, co, checkbox) {
         const marks = getQuestionMarkValue(question);
         if (marks === 0) {
@@ -157,12 +189,19 @@
             checkbox.checked = false;
             return;
         }
+        const labelEl = checkbox.closest(".co-pill-label");
+        const rowEl = checkbox.closest("tr.q-row");
+        const firstRect = labelEl ? labelEl.getBoundingClientRect() : null;
+        let wasReveal = false;
+
         if (checkbox.checked) {
             selectedCOs[question] = co;
         } else if (selectedCOs[question] === co) {
             delete selectedCOs[question];
+            wasReveal = true;
         }
         window.saveSelections();
+        animateSlide(labelEl, firstRect, rowEl, wasReveal);
     };
 
     window.resetCO = function (co) {
@@ -230,12 +269,14 @@
             rowsHtml += `<tr class="q-row" data-question="${q}">`;
             rowsHtml += `<td class="q-cell">${q}${orTag}</td>`;
             rowsHtml += `<td><select class="marks-select" onchange="saveSelections()">${opts}</select></td>`;
+            rowsHtml += `<td colspan="5" class="co-track-cell"><div class="co-track">`;
             COS.forEach((co, cIdx) => {
                 rowsHtml +=
-                    `<td><label class="co-pill-label co-${cIdx + 1}">` +
+                    `<label class="co-pill-label co-${cIdx + 1}">` +
                     `<input type="checkbox" data-question="${q}" data-co="${co}" onchange="toggleSelection('${q}', '${co}', this)">` +
-                    `<span>${co}</span></label></td>`;
+                    `<span>${co}</span></label>`;
             });
+            rowsHtml += `</div></td>`;
             rowsHtml += `</tr>`;
         });
 
