@@ -10,7 +10,9 @@
 
   var PAUSE_FLAG_KEY = "comaster_remote_paused";
   var PAUSE_MSG_KEY = "comaster_pause_message";
-  var REMOTE_STATUS_URL = "https://raw.githubusercontent.com/SACHIN1684/CO_Calculation/main/app-status.json";
+  var PAUSE_TS_KEY = "comaster_pause_updated_at";
+  var API_STATUS_URL = "https://api.github.com/repos/SACHIN1684/CO_Calculation/contents/app-status.json?ref=main";
+  var RAW_STATUS_URL = "https://raw.githubusercontent.com/SACHIN1684/CO_Calculation/main/app-status.json";
 
   function showPauseOverlay(message) {
     if (!document.body) {
@@ -64,6 +66,17 @@
 
   function applyPauseState(data) {
     if (!data || typeof data.active !== "boolean") return;
+    var remoteTs = Date.parse(data.updatedAt || "") || 0;
+    var prevTs = Number(localStorage.getItem(PAUSE_TS_KEY) || "0");
+    if (remoteTs > 0 && prevTs > 0 && remoteTs < prevTs) {
+      return;
+    }
+    if (remoteTs > 0) {
+      try {
+        localStorage.setItem(PAUSE_TS_KEY, String(remoteTs));
+      } catch (e) {}
+    }
+
     if (data.active === false) {
       var msg = data.message || "CO-MASTER is temporarily paused by Admin.";
       try {
@@ -80,6 +93,13 @@
     }
   }
 
+  function fetchJsonNoStore(url, headers) {
+    return fetch(url, { cache: "no-store", headers: headers || {} }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
   function checkAppPauseStatus() {
     if (location.pathname.endsWith("/admin.html")) {
       return Promise.resolve();
@@ -87,24 +107,37 @@
 
     var isLocalBrowser =
       !isCapacitorApp && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
-    var urls = isLocalBrowser
-      ? ["./app-status.json?t=" + Date.now()]
-      : [REMOTE_STATUS_URL + "?t=" + Date.now(), "./app-status.json?t=" + Date.now()];
 
-    function tryUrl(idx) {
-      if (idx >= urls.length) return Promise.resolve();
-      return fetch(urls[idx], { cache: "no-store" })
-        .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
-        })
+    if (isLocalBrowser) {
+      return fetchJsonNoStore("./app-status.json?t=" + Date.now())
         .then(applyPauseState)
-        .catch(function () {
-          return tryUrl(idx + 1);
-        });
+        .catch(function () {});
     }
 
-    return tryUrl(0);
+    var bust = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    var checks = [
+      fetchJsonNoStore(API_STATUS_URL + "&t=" + bust, { Accept: "application/vnd.github.raw+json" }),
+      fetchJsonNoStore(RAW_STATUS_URL + "?t=" + bust)
+    ];
+    if (!isCapacitorApp) {
+      checks.push(fetchJsonNoStore("./app-status.json?t=" + bust));
+    }
+
+    return Promise.allSettled(checks).then(function (results) {
+      var valid = results
+        .filter(function (r) {
+          return r.status === "fulfilled" && r.value && typeof r.value.active === "boolean";
+        })
+        .map(function (r) {
+          return r.value;
+        });
+
+      if (valid.length === 0) return;
+      valid.sort(function (a, b) {
+        return (Date.parse(b.updatedAt || "") || 0) - (Date.parse(a.updatedAt || "") || 0);
+      });
+      applyPauseState(valid[0]);
+    });
   }
 
   // Apply persisted pause immediately before network check returns
