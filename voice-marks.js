@@ -452,6 +452,58 @@
         background: #16a34a !important;
         color: #ffffff !important;
       }
+      .shatter-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 10020;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .shatter-shard {
+        position: absolute;
+        box-sizing: border-box;
+        will-change: transform, opacity;
+        filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.35));
+        transition: transform 0.85s cubic-bezier(0.22, 0.82, 0.32, 1), opacity 0.45s ease-in 0.42s;
+      }
+      .shatter-spark {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        will-change: transform, opacity;
+        transition: transform 0.72s cubic-bezier(0.18, 0.82, 0.3, 1), opacity 0.38s ease-in 0.34s;
+      }
+      .shatter-toast {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(0.75);
+        background: linear-gradient(135deg, #0f172a 0%, #4f46e5 100%);
+        color: #ffffff;
+        font-family: 'Poppins', Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 800;
+        padding: 12px 22px;
+        border-radius: 999px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.4);
+        opacity: 0;
+        transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease;
+        z-index: 10025;
+        white-space: nowrap;
+      }
+      .shatter-toast.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      @keyframes bigEvalCrack {
+        0% { transform: translate(0, 0) scale(1); }
+        25% { transform: translate(-4px, 2px) rotate(-0.8deg) scale(1.015); }
+        55% { transform: translate(4px, -2px) rotate(0.8deg) scale(1.02); }
+        100% { transform: translate(0, 0) scale(0.97); }
+      }
+      .big-eval-card.cracking {
+        animation: bigEvalCrack 0.16s ease-out forwards;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -593,7 +645,174 @@
   function closeBigSummaryModal() {
     if (modalEl) {
       modalEl.classList.remove("open");
+      const card = modalEl.querySelector(".big-eval-card");
+      if (card) {
+        card.style.opacity = "";
+        card.style.transform = "";
+        card.classList.remove("cracking");
+      }
     }
+  }
+
+  function shatterSummaryAndReset() {
+    if (!modalEl) {
+      resetAllMarksInBar();
+      return;
+    }
+    const card = modalEl.querySelector(".big-eval-card");
+    const resetBtnInModal = document.getElementById("bigEvalResetBtn");
+    if (!card) {
+      closeBigSummaryModal();
+      resetAllMarksInBar();
+      return;
+    }
+    if (resetBtnInModal) resetBtnInModal.disabled = true;
+
+    const cardRect = card.getBoundingClientRect();
+    const cardCx = cardRect.left + cardRect.width / 2;
+    const cardCy = cardRect.top + cardRect.height / 2;
+
+    // Collect colored sub-blocks inside the summary card so shards match each section's real colors
+    const targets = [];
+    const pushTarget = (el, fallbackBg, fallbackBorder) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const cs = window.getComputedStyle(el);
+      const validBgColor =
+        cs.backgroundColor &&
+        cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+        cs.backgroundColor !== "transparent"
+          ? cs.backgroundColor
+          : "";
+      targets.push({
+        rect: r,
+        bg: cs.backgroundImage && cs.backgroundImage !== "none" ? cs.backgroundImage : (validBgColor || fallbackBg),
+        border: cs.borderColor && cs.borderColor !== "rgba(0, 0, 0, 0)" && cs.borderColor !== "rgb(15, 23, 42)" ? cs.borderColor : fallbackBorder,
+        cols: el.classList.contains("big-eval-co-card") ? 2 : 3,
+        rows: 2
+      });
+    };
+
+    pushTarget(card.querySelector(".big-eval-header"), "linear-gradient(135deg,#991b1b,#3730a3)", "#dc2626");
+    pushTarget(card.querySelector(".big-eval-total-box"), "linear-gradient(135deg,#0f172a,#1e3a8a)", "#fde047");
+    card.querySelectorAll(".big-eval-co-card").forEach((coEl) => {
+      pushTarget(coEl, "#fef2f2", "#f87171");
+    });
+    pushTarget(card.querySelector(".big-eval-actions"), "linear-gradient(135deg,#f8fafc,#e2e8f0)", "#cbd5e1");
+
+    card.classList.add("cracking");
+
+    setTimeout(function () {
+      const layer = document.createElement("div");
+      layer.id = "shatterOverlayLayer";
+      layer.className = "shatter-layer";
+      document.body.appendChild(layer);
+
+      const shards = [];
+      const polyTemplates = [
+        ["polygon(0% 0%, 100% 0%, 72% 100%, 0% 82%)", "polygon(72% 100%, 100% 0%, 100% 100%, 12% 100%)"],
+        ["polygon(0% 0%, 88% 15%, 100% 100%, 0% 100%)", "polygon(0% 0%, 100% 0%, 100% 92%, 22% 12%)"]
+      ];
+
+      targets.forEach((t, tIdx) => {
+        const cw = t.rect.width / t.cols;
+        const ch = t.rect.height / t.rows;
+        for (let r = 0; r < t.rows; r++) {
+          for (let c = 0; c < t.cols; c++) {
+            const pair = polyTemplates[(r + c + tIdx) % polyTemplates.length];
+            pair.forEach((clip, subIdx) => {
+              const shard = document.createElement("div");
+              shard.className = "shatter-shard";
+              const sx = t.rect.left + c * cw;
+              const sy = t.rect.top + r * ch;
+              shard.style.left = sx + "px";
+              shard.style.top = sy + "px";
+              shard.style.width = (cw + 2) + "px";
+              shard.style.height = (ch + 2) + "px";
+              shard.style.background = t.bg;
+              shard.style.border = `1.5px solid ${t.border}`;
+              shard.style.borderRadius = "4px";
+              shard.style.clipPath = clip;
+              shard.style.webkitClipPath = clip;
+              shard.style.opacity = "1";
+
+              const pieceCx = sx + cw / 2;
+              const pieceCy = sy + ch / 2;
+              const dirX = pieceCx - cardCx + (Math.random() - 0.5) * 44;
+              const dirY = pieceCy - cardCy + (Math.random() - 0.5) * 28;
+              const distBoost = 0.55 + Math.random() * 0.55;
+              const tx = dirX * distBoost + (subIdx === 0 ? -18 : 18);
+              const ty = dirY * distBoost + 75 + Math.random() * 90; // visible drop
+              const rz = (Math.random() - 0.5) * 220;
+              const rx = 0;
+              const ry = 0;
+              const sc = 0.62 + Math.random() * 0.32;
+
+              layer.appendChild(shard);
+              shards.push({ el: shard, tx, ty, rx, ry, rz, sc });
+            });
+          }
+        }
+      });
+
+      // Add accent sparkle particles
+      const sparkColors = ["#fde047", "#f87171", "#60a5fa", "#34d399", "#a78bfa"];
+      for (let i = 0; i < 18; i++) {
+        const spark = document.createElement("div");
+        spark.className = "shatter-spark";
+        const size = 6 + Math.floor(Math.random() * 7);
+        spark.style.width = size + "px";
+        spark.style.height = size + "px";
+        spark.style.background = sparkColors[i % sparkColors.length];
+        spark.style.left = (cardCx + (Math.random() - 0.5) * cardRect.width * 0.7) + "px";
+        spark.style.top = (cardCy + (Math.random() - 0.5) * cardRect.height * 0.6) + "px";
+        spark.style.opacity = "1";
+        layer.appendChild(spark);
+        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+        const speed = 110 + Math.random() * 170;
+        shards.push({
+          el: spark,
+          tx: Math.cos(angle) * speed,
+          ty: Math.sin(angle) * speed + 70,
+          rx: 0,
+          ry: 0,
+          rz: 0,
+          sc: 0.2
+        });
+      }
+
+      const toast = document.createElement("div");
+      toast.className = "shatter-toast";
+      toast.textContent = "✨ Cleared! Ready for Next Paper";
+      layer.appendChild(toast);
+
+      // Hide original card cleanly as shards take over, then force layout so transitions trigger immediately
+      card.style.transition = "opacity 0.06s ease";
+      card.style.opacity = "0";
+      void layer.offsetWidth;
+
+      shards.forEach((s) => {
+        s.el.style.transform = `translate3d(${s.tx.toFixed(1)}px, ${s.ty.toFixed(1)}px, 0) rotate(${s.rz.toFixed(0)}deg) scale(${s.sc.toFixed(2)})`;
+        s.el.style.opacity = "0";
+      });
+      setTimeout(function () {
+        toast.classList.add("show");
+      }, 150);
+
+      resetAllMarksInBar();
+
+      setTimeout(function () {
+        closeBigSummaryModal();
+      }, 680);
+
+      setTimeout(function () {
+        toast.classList.remove("show");
+        setTimeout(function () {
+          if (layer.parentNode) layer.parentNode.removeChild(layer);
+        }, 240);
+      }, 940);
+    }, 150);
   }
 
   function openBigSummaryModal() {
@@ -664,10 +883,7 @@
     if (closeX) closeX.onclick = closeBigSummaryModal;
     if (editBtn) editBtn.onclick = closeBigSummaryModal;
     if (modalResetBtn) {
-      modalResetBtn.onclick = function () {
-        closeBigSummaryModal();
-        resetAllMarksInBar();
-      };
+      modalResetBtn.onclick = shatterSummaryAndReset;
     }
     if (modalSaveBtn) {
       modalSaveBtn.onclick = function () {
