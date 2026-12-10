@@ -1,4 +1,4 @@
-const CACHE_NAME = "co-master-pwa-v3";
+const CACHE_NAME = "co-master-pwa-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -54,6 +54,13 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+  if (
+    url.pathname.endsWith("app-status.json") ||
+    url.pathname.endsWith("admin.html") ||
+    url.hostname === "raw.githubusercontent.com"
+  ) {
+    return;
+  }
   if (url.origin !== self.location.origin) {
     // Allow external CDN libraries (e.g., SheetJS / FontAwesome) to cache opportunistically for offline use
     if (

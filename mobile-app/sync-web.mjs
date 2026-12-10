@@ -25,7 +25,8 @@ const staticFiles = [
   "Logo.png",
   "logo2.png",
   "CO-MASTER_User_Guidelines.pdf",
-  "manifest.webmanifest"
+  "manifest.webmanifest",
+  "app-status.json"
 ];
 
 fs.rmSync(wwwDir, { recursive: true, force: true });
