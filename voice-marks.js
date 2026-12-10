@@ -452,38 +452,154 @@
         background: #16a34a !important;
         color: #ffffff !important;
       }
-      .shatter-layer {
+      .page-fold-layer {
         position: fixed;
         inset: 0;
         z-index: 10020;
         pointer-events: none;
         overflow: hidden;
       }
-      .shatter-shard {
-        position: absolute;
-        box-sizing: border-box;
-        will-change: transform, opacity;
-        filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.35));
-        transition: transform 0.85s cubic-bezier(0.22, 0.82, 0.32, 1), opacity 0.45s ease-in 0.42s;
-      }
-      .shatter-spark {
-        position: absolute;
-        border-radius: 50%;
+      .page-fold-stage {
+        position: fixed;
+        perspective: 1800px;
+        perspective-origin: left center;
         pointer-events: none;
-        will-change: transform, opacity;
-        transition: transform 0.72s cubic-bezier(0.18, 0.82, 0.3, 1), opacity 0.38s ease-in 0.34s;
       }
-      .shatter-toast {
+      .page-fold-next {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        background:
+          linear-gradient(90deg, rgba(15, 23, 42, 0.08) 0%, rgba(255, 255, 255, 0) 8%),
+          repeating-linear-gradient(to bottom, #ffffff 0px, #ffffff 27px, #e2e8f0 28px);
+        border: 2px solid #cbd5e1;
+        box-shadow: 0 22px 54px rgba(15, 23, 42, 0.38), inset 14px 0 24px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 24px;
+        text-align: center;
+        font-family: 'Poppins', Arial, sans-serif;
+      }
+      .page-fold-next-badge {
+        background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.9px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+      }
+      .page-fold-next-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .page-fold-next-sub {
+        font-size: 14px;
+        font-weight: 600;
+        color: #475569;
+      }
+      .page-fold-leaf {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform-origin: left center;
+        will-change: transform, opacity;
+        animation: bookPageFold 0.88s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      }
+      .page-fold-front,
+      .page-fold-back {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .page-fold-front {
+        background: #ffffff;
+        box-shadow: 0 26px 60px rgba(15, 23, 42, 0.45);
+        animation: pageFrontSwap 0.88s linear forwards;
+      }
+      .page-fold-front .big-eval-card {
+        max-width: none !important;
+        max-height: none !important;
+        width: 100%;
+        height: 100%;
+        overflow: visible !important;
+        animation: none !important;
+        box-shadow: none !important;
+        border-radius: 22px;
+      }
+      .page-fold-sheen {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0) 25%,
+          rgba(255, 255, 255, 0.52) 48%,
+          rgba(15, 23, 42, 0.22) 66%,
+          rgba(15, 23, 42, 0.42) 100%
+        );
+        opacity: 0;
+        animation: pageSheenSweep 0.88s ease forwards;
+      }
+      .page-fold-corner-curl {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 58px;
+        height: 58px;
+        z-index: 4;
+        pointer-events: none;
+        background: linear-gradient(
+          135deg,
+          transparent 48%,
+          rgba(15, 23, 42, 0.16) 50%,
+          #f8fafc 53%,
+          #e2e8f0 100%
+        );
+        box-shadow: -4px -4px 12px rgba(15, 23, 42, 0.22);
+        border-top-left-radius: 10px;
+        transform-origin: bottom right;
+        animation: pageCornerCurl 0.28s ease-out forwards;
+      }
+      .page-fold-back {
+        transform: rotateY(180deg);
+        background:
+          repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(148, 163, 184, 0.28) 28px),
+          linear-gradient(90deg, #e2e8f0 0%, #f8fafc 16%, #f1f5f9 85%, #cbd5e1 100%);
+        border: 1.5px solid #cbd5e1;
+        box-shadow: -16px 18px 44px rgba(15, 23, 42, 0.35), inset -18px 0 28px rgba(15, 23, 42, 0.14);
+        opacity: 0;
+        animation: pageBackSwap 0.88s linear forwards;
+      }
+      @keyframes pageFrontSwap {
+        0%, 47% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      @keyframes pageBackSwap {
+        0%, 47% { opacity: 0; }
+        50%, 100% { opacity: 1; }
+      }
+      .page-fold-toast {
         position: fixed;
         left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%) scale(0.75);
+        bottom: 28px;
+        transform: translateX(-50%) translateY(14px) scale(0.88);
         background: linear-gradient(135deg, #0f172a 0%, #4f46e5 100%);
         color: #ffffff;
         font-family: 'Poppins', Arial, sans-serif;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 800;
-        padding: 12px 22px;
+        padding: 11px 22px;
         border-radius: 999px;
         box-shadow: 0 12px 32px rgba(15, 23, 42, 0.4);
         opacity: 0;
@@ -491,18 +607,25 @@
         z-index: 10025;
         white-space: nowrap;
       }
-      .shatter-toast.show {
+      .page-fold-toast.show {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
+        transform: translateX(-50%) translateY(0) scale(1);
       }
-      @keyframes bigEvalCrack {
-        0% { transform: translate(0, 0) scale(1); }
-        25% { transform: translate(-4px, 2px) rotate(-0.8deg) scale(1.015); }
-        55% { transform: translate(4px, -2px) rotate(0.8deg) scale(1.02); }
-        100% { transform: translate(0, 0) scale(0.97); }
+      @keyframes pageCornerCurl {
+        0% { transform: scale(0.35); opacity: 0.3; }
+        100% { transform: scale(1.15); opacity: 1; }
       }
-      .big-eval-card.cracking {
-        animation: bigEvalCrack 0.16s ease-out forwards;
+      @keyframes pageSheenSweep {
+        0% { opacity: 0; transform: translateX(35%); }
+        35% { opacity: 0.85; transform: translateX(0%); }
+        100% { opacity: 0.95; transform: translateX(-30%); }
+      }
+      @keyframes bookPageFold {
+        0% { transform: rotateY(0deg) rotateZ(0deg) skewY(0deg); opacity: 1; }
+        16% { transform: rotateY(-22deg) rotateZ(-1.3deg) skewY(-2.4deg); opacity: 1; }
+        48% { transform: rotateY(-88deg) rotateZ(-2.6deg) skewY(-4deg); opacity: 1; }
+        78% { transform: rotateY(-148deg) rotateZ(-1deg) skewY(-1.8deg); opacity: 0.92; }
+        100% { transform: rotateY(-176deg) rotateZ(0deg) skewY(0deg); opacity: 0; }
       }
     `;
     document.head.appendChild(style);
@@ -642,6 +765,93 @@
     return modalEl;
   }
 
+  let pageTurnAudioCtx = null;
+
+  function playPageTurnSound() {
+    window.__lastPageTurnSoundAt = Date.now();
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!pageTurnAudioCtx) {
+        pageTurnAudioCtx = new AudioCtx();
+      }
+      if (pageTurnAudioCtx.state === "suspended") {
+        pageTurnAudioCtx.resume().catch(function () {});
+      }
+
+      const ctx = pageTurnAudioCtx;
+      const now = ctx.currentTime;
+      const duration = 0.52;
+      const sampleRate = ctx.sampleRate;
+      const bufferSize = Math.floor(sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // Soft pink-ish filtered noise with subtle micro-crinkle envelope for paper texture
+      let b0 = 0;
+      let b1 = 0;
+      let b2 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        const crinkle = (i % 190 < 14) ? 1.35 : 0.92;
+        data[i] = (b0 + b1 + b2 + white * 0.18) * 0.45 * crinkle;
+      }
+
+      // Layer 1: Crisp paper lift & sweeping flip rustle
+      const flipSrc = ctx.createBufferSource();
+      flipSrc.buffer = buffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.Q.setValueAtTime(1.35, now);
+      bandpass.frequency.setValueAtTime(1750, now);
+      bandpass.frequency.exponentialRampToValueAtTime(2600, now + 0.06);
+      bandpass.frequency.exponentialRampToValueAtTime(820, now + 0.18);
+      bandpass.frequency.exponentialRampToValueAtTime(2200, now + 0.31);
+      bandpass.frequency.exponentialRampToValueAtTime(620, now + 0.48);
+
+      const sheenFilter = ctx.createBiquadFilter();
+      sheenFilter.type = "highshelf";
+      sheenFilter.frequency.setValueAtTime(3400, now);
+      sheenFilter.gain.setValueAtTime(4.5, now);
+
+      const flipGain = ctx.createGain();
+      flipGain.gain.setValueAtTime(0.001, now);
+      flipGain.gain.linearRampToValueAtTime(0.42, now + 0.035);
+      flipGain.gain.linearRampToValueAtTime(0.18, now + 0.14);
+      flipGain.gain.linearRampToValueAtTime(0.55, now + 0.28);
+      flipGain.gain.exponentialRampToValueAtTime(0.001, now + 0.49);
+
+      flipSrc.connect(bandpass);
+      bandpass.connect(sheenFilter);
+      sheenFilter.connect(flipGain);
+      flipGain.connect(ctx.destination);
+      flipSrc.start(now);
+      flipSrc.stop(now + duration);
+
+      // Layer 2: Soft paper settle thud as the page lands flat on the left
+      const settleOsc = ctx.createOscillator();
+      settleOsc.type = "triangle";
+      settleOsc.frequency.setValueAtTime(190, now + 0.36);
+      settleOsc.frequency.exponentialRampToValueAtTime(75, now + 0.47);
+
+      const settleGain = ctx.createGain();
+      settleGain.gain.setValueAtTime(0.0001, now + 0.35);
+      settleGain.gain.linearRampToValueAtTime(0.11, now + 0.39);
+      settleGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+      settleOsc.connect(settleGain);
+      settleGain.connect(ctx.destination);
+      settleOsc.start(now + 0.35);
+      settleOsc.stop(now + 0.49);
+    } catch (e) {
+      // Audio playback skipped cleanly if blocked by environment
+    }
+  }
+
   function closeBigSummaryModal() {
     if (modalEl) {
       modalEl.classList.remove("open");
@@ -649,170 +859,109 @@
       if (card) {
         card.style.opacity = "";
         card.style.transform = "";
-        card.classList.remove("cracking");
       }
     }
   }
 
-  function shatterSummaryAndReset() {
+  function foldPageSummaryAndReset() {
     if (!modalEl) {
+      playPageTurnSound();
       resetAllMarksInBar();
       return;
     }
     const card = modalEl.querySelector(".big-eval-card");
     const resetBtnInModal = document.getElementById("bigEvalResetBtn");
     if (!card) {
+      playPageTurnSound();
       closeBigSummaryModal();
       resetAllMarksInBar();
       return;
     }
     if (resetBtnInModal) resetBtnInModal.disabled = true;
 
+    playPageTurnSound();
+
     const cardRect = card.getBoundingClientRect();
-    const cardCx = cardRect.left + cardRect.width / 2;
-    const cardCy = cardRect.top + cardRect.height / 2;
+    const layer = document.createElement("div");
+    layer.id = "pageFoldOverlayLayer";
+    layer.className = "page-fold-layer";
 
-    // Collect colored sub-blocks inside the summary card so shards match each section's real colors
-    const targets = [];
-    const pushTarget = (el, fallbackBg, fallbackBorder) => {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      const cs = window.getComputedStyle(el);
-      const validBgColor =
-        cs.backgroundColor &&
-        cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
-        cs.backgroundColor !== "transparent"
-          ? cs.backgroundColor
-          : "";
-      targets.push({
-        rect: r,
-        bg: cs.backgroundImage && cs.backgroundImage !== "none" ? cs.backgroundImage : (validBgColor || fallbackBg),
-        border: cs.borderColor && cs.borderColor !== "rgba(0, 0, 0, 0)" && cs.borderColor !== "rgb(15, 23, 42)" ? cs.borderColor : fallbackBorder,
-        cols: el.classList.contains("big-eval-co-card") ? 2 : 3,
-        rows: 2
-      });
-    };
+    const stage = document.createElement("div");
+    stage.className = "page-fold-stage";
+    stage.style.left = cardRect.left + "px";
+    stage.style.top = cardRect.top + "px";
+    stage.style.width = cardRect.width + "px";
+    stage.style.height = cardRect.height + "px";
 
-    pushTarget(card.querySelector(".big-eval-header"), "linear-gradient(135deg,#991b1b,#3730a3)", "#dc2626");
-    pushTarget(card.querySelector(".big-eval-total-box"), "linear-gradient(135deg,#0f172a,#1e3a8a)", "#fde047");
-    card.querySelectorAll(".big-eval-co-card").forEach((coEl) => {
-      pushTarget(coEl, "#fef2f2", "#f87171");
+    // Blank next sheet underneath revealed as the top page folds away
+    const nextSheet = document.createElement("div");
+    nextSheet.className = "page-fold-next";
+    nextSheet.innerHTML = `
+      <div class="page-fold-next-badge">Next Answer Sheet</div>
+      <div class="page-fold-next-title">Fresh Sheet Ready</div>
+      <div class="page-fold-next-sub">All marks cleared • Ready for Q1</div>
+    `;
+
+    // 3D book page leaf bound at left spine
+    const leaf = document.createElement("div");
+    leaf.className = "page-fold-leaf";
+
+    const front = document.createElement("div");
+    front.className = "page-fold-front";
+
+    const cardClone = card.cloneNode(true);
+    cardClone.removeAttribute("id");
+    cardClone.querySelectorAll("[id]").forEach((node) => {
+      node.removeAttribute("id");
     });
-    pushTarget(card.querySelector(".big-eval-actions"), "linear-gradient(135deg,#f8fafc,#e2e8f0)", "#cbd5e1");
+    front.appendChild(cardClone);
 
-    card.classList.add("cracking");
+    const sheen = document.createElement("div");
+    sheen.className = "page-fold-sheen";
+    front.appendChild(sheen);
+
+    const cornerCurl = document.createElement("div");
+    cornerCurl.className = "page-fold-corner-curl";
+    front.appendChild(cornerCurl);
+
+    const back = document.createElement("div");
+    back.className = "page-fold-back";
+
+    leaf.appendChild(front);
+    leaf.appendChild(back);
+    stage.appendChild(nextSheet);
+    stage.appendChild(leaf);
+    layer.appendChild(stage);
+
+    const toast = document.createElement("div");
+    toast.className = "page-fold-toast";
+    toast.textContent = "📖 Page Turned • Ready for Next Paper";
+    layer.appendChild(toast);
+
+    document.body.appendChild(layer);
+
+    // Hide underlying static modal card cleanly while 3D leaf turns
+    card.style.transition = "opacity 0.05s ease";
+    card.style.opacity = "0";
+
+    resetAllMarksInBar();
 
     setTimeout(function () {
-      const layer = document.createElement("div");
-      layer.id = "shatterOverlayLayer";
-      layer.className = "shatter-layer";
-      document.body.appendChild(layer);
+      toast.classList.add("show");
+    }, 340);
 
-      const shards = [];
-      const polyTemplates = [
-        ["polygon(0% 0%, 100% 0%, 72% 100%, 0% 82%)", "polygon(72% 100%, 100% 0%, 100% 100%, 12% 100%)"],
-        ["polygon(0% 0%, 88% 15%, 100% 100%, 0% 100%)", "polygon(0% 0%, 100% 0%, 100% 92%, 22% 12%)"]
-      ];
+    setTimeout(function () {
+      nextSheet.style.opacity = "0";
+      nextSheet.style.transform = "scale(0.96)";
+      closeBigSummaryModal();
+    }, 780);
 
-      targets.forEach((t, tIdx) => {
-        const cw = t.rect.width / t.cols;
-        const ch = t.rect.height / t.rows;
-        for (let r = 0; r < t.rows; r++) {
-          for (let c = 0; c < t.cols; c++) {
-            const pair = polyTemplates[(r + c + tIdx) % polyTemplates.length];
-            pair.forEach((clip, subIdx) => {
-              const shard = document.createElement("div");
-              shard.className = "shatter-shard";
-              const sx = t.rect.left + c * cw;
-              const sy = t.rect.top + r * ch;
-              shard.style.left = sx + "px";
-              shard.style.top = sy + "px";
-              shard.style.width = (cw + 2) + "px";
-              shard.style.height = (ch + 2) + "px";
-              shard.style.background = t.bg;
-              shard.style.border = `1.5px solid ${t.border}`;
-              shard.style.borderRadius = "4px";
-              shard.style.clipPath = clip;
-              shard.style.webkitClipPath = clip;
-              shard.style.opacity = "1";
-
-              const pieceCx = sx + cw / 2;
-              const pieceCy = sy + ch / 2;
-              const dirX = pieceCx - cardCx + (Math.random() - 0.5) * 44;
-              const dirY = pieceCy - cardCy + (Math.random() - 0.5) * 28;
-              const distBoost = 0.55 + Math.random() * 0.55;
-              const tx = dirX * distBoost + (subIdx === 0 ? -18 : 18);
-              const ty = dirY * distBoost + 75 + Math.random() * 90; // visible drop
-              const rz = (Math.random() - 0.5) * 220;
-              const rx = 0;
-              const ry = 0;
-              const sc = 0.62 + Math.random() * 0.32;
-
-              layer.appendChild(shard);
-              shards.push({ el: shard, tx, ty, rx, ry, rz, sc });
-            });
-          }
-        }
-      });
-
-      // Add accent sparkle particles
-      const sparkColors = ["#fde047", "#f87171", "#60a5fa", "#34d399", "#a78bfa"];
-      for (let i = 0; i < 18; i++) {
-        const spark = document.createElement("div");
-        spark.className = "shatter-spark";
-        const size = 6 + Math.floor(Math.random() * 7);
-        spark.style.width = size + "px";
-        spark.style.height = size + "px";
-        spark.style.background = sparkColors[i % sparkColors.length];
-        spark.style.left = (cardCx + (Math.random() - 0.5) * cardRect.width * 0.7) + "px";
-        spark.style.top = (cardCy + (Math.random() - 0.5) * cardRect.height * 0.6) + "px";
-        spark.style.opacity = "1";
-        layer.appendChild(spark);
-        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
-        const speed = 110 + Math.random() * 170;
-        shards.push({
-          el: spark,
-          tx: Math.cos(angle) * speed,
-          ty: Math.sin(angle) * speed + 70,
-          rx: 0,
-          ry: 0,
-          rz: 0,
-          sc: 0.2
-        });
-      }
-
-      const toast = document.createElement("div");
-      toast.className = "shatter-toast";
-      toast.textContent = "✨ Cleared! Ready for Next Paper";
-      layer.appendChild(toast);
-
-      // Hide original card cleanly as shards take over, then force layout so transitions trigger immediately
-      card.style.transition = "opacity 0.06s ease";
-      card.style.opacity = "0";
-      void layer.offsetWidth;
-
-      shards.forEach((s) => {
-        s.el.style.transform = `translate3d(${s.tx.toFixed(1)}px, ${s.ty.toFixed(1)}px, 0) rotate(${s.rz.toFixed(0)}deg) scale(${s.sc.toFixed(2)})`;
-        s.el.style.opacity = "0";
-      });
+    setTimeout(function () {
+      toast.classList.remove("show");
       setTimeout(function () {
-        toast.classList.add("show");
-      }, 150);
-
-      resetAllMarksInBar();
-
-      setTimeout(function () {
-        closeBigSummaryModal();
-      }, 680);
-
-      setTimeout(function () {
-        toast.classList.remove("show");
-        setTimeout(function () {
-          if (layer.parentNode) layer.parentNode.removeChild(layer);
-        }, 240);
-      }, 940);
-    }, 150);
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      }, 240);
+    }, 1000);
   }
 
   function openBigSummaryModal() {
@@ -883,7 +1032,7 @@
     if (closeX) closeX.onclick = closeBigSummaryModal;
     if (editBtn) editBtn.onclick = closeBigSummaryModal;
     if (modalResetBtn) {
-      modalResetBtn.onclick = shatterSummaryAndReset;
+      modalResetBtn.onclick = foldPageSummaryAndReset;
     }
     if (modalSaveBtn) {
       modalSaveBtn.onclick = function () {
