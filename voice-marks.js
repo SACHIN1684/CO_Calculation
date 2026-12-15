@@ -1,6 +1,29 @@
 (function () {
   let activeIndex = 0;
   let halfToggleActive = false;
+  const PAD_STYLE_KEY = "comaster_pad_btn_style";
+  const PAD_STYLES = [
+    { id: "duck", icon: "🦆", label: "Duck" },
+    { id: "box", icon: "⬜", label: "Box" },
+    { id: "coin", icon: "🟡", label: "Coin" },
+    { id: "star", icon: "⭐", label: "Star" }
+  ];
+
+  function getSavedPadStyle() {
+    try {
+      const saved = localStorage.getItem(PAD_STYLE_KEY);
+      if (saved && PAD_STYLES.some((s) => s.id === saved)) return saved;
+    } catch (e) {}
+    return "duck";
+  }
+
+  function savePadStyle(mode) {
+    try {
+      localStorage.setItem(PAD_STYLE_KEY, mode);
+    } catch (e) {}
+  }
+
+  let currentPadStyle = getSavedPadStyle();
 
   let barEl = null;
   let scrollBoxEl = null;
@@ -89,6 +112,20 @@
       .quick-btn-submit:hover {
         background: #15803d !important;
       }
+      .quick-btn-home {
+        background: #0f172a !important;
+        color: #ffffff !important;
+      }
+      .quick-btn-home:hover {
+        background: #1e293b !important;
+      }
+      html[data-theme="dark"] .quick-btn-home {
+        background: #334155 !important;
+        color: #f8fafc !important;
+      }
+      html[data-theme="dark"] .quick-btn-home:hover {
+        background: #475569 !important;
+      }
       .quick-marks-info {
         display: flex;
         flex-direction: column;
@@ -119,14 +156,62 @@
         padding: 12px 2px 4px;
         border-top: 1.5px dashed #cbd5e1;
       }
+      .quick-pad-header {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
       .quick-pad-label {
         font-size: 15px;
         font-weight: 800;
         color: #0f172a;
-        width: 100%;
-        margin-bottom: 2px;
       }
+      .quick-style-picker {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        background: #f1f5f9;
+        padding: 4px 6px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+      }
+      .quick-style-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #475569;
+        padding: 0 4px;
+      }
+      .quick-marks-bar button.quick-style-chip {
+        margin: 0 !important;
+        min-width: auto !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        border-radius: 999px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: #334155 !important;
+        cursor: pointer;
+        transition: all 0.14s ease;
+        transform: none !important;
+      }
+      .quick-marks-bar button.quick-style-chip:hover {
+        background: rgba(15, 23, 42, 0.08) !important;
+      }
+      .quick-marks-bar button.quick-style-chip.active {
+        background: #0f172a !important;
+        color: #fde047 !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      }
+
+      /* Classic Box (default base + style-box) */
       .quick-marks-bar button.quick-num-btn {
+        position: relative;
         margin: 0 !important;
         min-width: 58px;
         padding: 12px 16px !important;
@@ -137,33 +222,156 @@
         background: #ffffff !important;
         color: #0f172a !important;
         cursor: pointer;
-        transition: all 0.12s ease;
+        transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
         transform: none !important;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
-      .quick-marks-bar button.quick-num-btn:hover {
+      .quick-marks-bar button.quick-num-btn.style-box:hover {
         background: #c01520 !important;
         color: #ffffff !important;
         border-color: #c01520 !important;
         transform: translateY(-1px) !important;
       }
       .quick-marks-bar button.quick-num-btn:active {
-        transform: scale(0.95) !important;
+        transform: scale(0.92) !important;
       }
-      .quick-marks-bar button.quick-num-btn.is-half {
+      .quick-marks-bar button.quick-num-btn.style-box.is-half {
         background: #fff1f2 !important;
         border-color: #fda4af !important;
         color: #be123c !important;
       }
-      .quick-marks-bar button.quick-num-btn.is-half:hover {
+      .quick-marks-bar button.quick-num-btn.style-box.is-half:hover {
         background: #c01520 !important;
         color: #ffffff !important;
         border-color: #c01520 !important;
       }
-      .quick-marks-bar button.quick-num-btn.is-selected {
+      .quick-marks-bar button.quick-num-btn.style-box.is-selected {
         background: #16a34a !important;
         color: #ffffff !important;
         border-color: #16a34a !important;
+      }
+
+      /* Circle Coin style */
+      .quick-marks-bar button.quick-num-btn.style-coin {
+        width: 58px !important;
+        min-width: 58px !important;
+        height: 58px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background: radial-gradient(circle at 32% 28%, #fef08a 0%, #facc15 58%, #eab308 100%) !important;
+        border: 2.5px solid #ca8a04 !important;
+        color: #0f172a !important;
+        box-shadow: 0 4px 10px rgba(202, 138, 4, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.7) !important;
+      }
+      .quick-marks-bar button.quick-num-btn.style-coin.is-half {
+        background: radial-gradient(circle at 32% 28%, #ffe4e6 0%, #fda4af 62%, #fb7185 100%) !important;
+        border-color: #e11d48 !important;
+        color: #881337 !important;
+      }
+      .quick-marks-bar button.quick-num-btn.style-coin:hover {
+        transform: translateY(-2px) scale(1.06) !important;
+      }
+      .quick-marks-bar button.quick-num-btn.style-coin.is-selected {
+        background: radial-gradient(circle at 32% 28%, #bbf7d0 0%, #22c55e 65%, #15803d 100%) !important;
+        border-color: #14532d !important;
+        color: #ffffff !important;
+      }
+
+      /* Yellow Duck & Star SVG shapes (transparent button wrapper, zero box border) */
+      html .quick-marks-bar button.quick-num-btn.style-duck,
+      html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-duck,
+      html .quick-marks-bar button.quick-num-btn.style-star,
+      html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        min-width: 74px;
+        width: 74px;
+        height: 62px;
+        border-radius: 0 !important;
+        overflow: visible;
+      }
+      html .quick-marks-bar button.quick-num-btn.style-star,
+      html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
+        min-width: 64px;
+        width: 64px;
+        height: 64px;
+      }
+      .quick-shape-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.22));
+        transition: filter 0.14s ease, transform 0.14s ease;
+      }
+      .quick-marks-bar button.quick-num-btn.style-duck:hover .quick-shape-svg {
+        transform: translateY(-3px) rotate(-4deg) scale(1.07);
+        filter: drop-shadow(0 6px 12px rgba(234, 179, 8, 0.45));
+      }
+      .quick-marks-bar button.quick-num-btn.style-star:hover .quick-shape-svg {
+        transform: translateY(-2px) scale(1.08);
+        filter: drop-shadow(0 6px 12px rgba(245, 158, 11, 0.48));
+      }
+      .quick-shape-val {
+        position: absolute;
+        left: 55%;
+        top: 63%;
+        transform: translate(-50%, -50%);
+        font-size: 16px;
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1;
+        pointer-events: none;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      }
+      .quick-marks-bar button.quick-num-btn.style-star .quick-shape-val {
+        left: 50%;
+        top: 54%;
+        font-size: 16px;
+      }
+      .quick-marks-bar button.quick-num-btn.is-half .quick-shape-val {
+        color: #be123c;
+        font-size: 14.5px;
+      }
+      .quick-marks-bar button.quick-num-btn.style-duck.is-selected .quick-shape-svg,
+      .quick-marks-bar button.quick-num-btn.style-star.is-selected .quick-shape-svg {
+        filter: drop-shadow(0 0 8px rgba(22, 163, 74, 0.85));
+      }
+      .quick-marks-bar button.quick-num-btn.style-duck.is-selected .duck-body {
+        fill: #4ade80 !important;
+        stroke: #15803d !important;
+      }
+      .quick-marks-bar button.quick-num-btn.style-star.is-selected .star-poly {
+        fill: #22c55e !important;
+        stroke: #14532d !important;
+      }
+      .quick-marks-bar button.quick-num-btn.is-selected .quick-shape-val {
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Dark mode polish for style picker & coin/half shapes */
+      html[data-theme="dark"] .quick-style-picker {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+      }
+      html[data-theme="dark"] .quick-style-title,
+      html[data-theme="dark"] .quick-marks-bar button.quick-style-chip {
+        color: #cbd5e1 !important;
+      }
+      html[data-theme="dark"] .quick-marks-bar button.quick-style-chip.active {
+        background: #fde047 !important;
+        color: #0f172a !important;
+      }
+      html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-box.is-selected {
+        background: #16a34a !important;
+        color: #ffffff !important;
+        border-color: #22c55e !important;
       }
       .quick-marks-bar button.quick-half-toggle {
         margin: 0 !important;
@@ -234,15 +442,44 @@
         }
         .quick-pad-label {
           font-size: 14px;
-          width: 100%;
-          margin-bottom: 2px;
         }
-        .quick-marks-bar button.quick-num-btn {
+        .quick-marks-bar button.quick-style-chip {
+          padding: 3px 8px !important;
+          font-size: 11px !important;
+        }
+        .quick-marks-bar button.quick-num-btn.style-box {
           flex: 1 0 50px;
           max-width: 74px;
           min-width: 48px;
           padding: 11px 10px !important;
           font-size: 17px !important;
+        }
+        html .quick-marks-bar button.quick-num-btn.style-duck,
+        html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-duck {
+          width: 66px;
+          min-width: 66px;
+          height: 56px;
+          padding: 0 !important;
+        }
+        html .quick-marks-bar button.quick-num-btn.style-coin,
+        html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-coin {
+          width: 50px !important;
+          min-width: 50px !important;
+          height: 50px !important;
+          font-size: 16px !important;
+        }
+        html .quick-marks-bar button.quick-num-btn.style-star,
+        html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
+          width: 58px;
+          min-width: 58px;
+          height: 58px;
+          padding: 0 !important;
+        }
+        .quick-shape-val {
+          font-size: 14.5px;
+        }
+        .quick-marks-bar button.quick-num-btn.is-half .quick-shape-val {
+          font-size: 13px;
         }
         .quick-table-scroll {
           max-height: 250px;
@@ -1071,6 +1308,54 @@
     openBigSummaryModal();
   }
 
+  function createQuickNumButton(val, isHalf, isSelected, onClickFn) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className =
+      `quick-num-btn style-${currentPadStyle}` +
+      (isHalf ? " is-half" : "") +
+      (isSelected ? " is-selected" : "");
+    btn.setAttribute("data-mark-val", String(val));
+
+    if (currentPadStyle === "duck") {
+      btn.innerHTML =
+        '<svg class="quick-shape-svg" viewBox="0 0 88 72" aria-hidden="true">' +
+        '<path class="duck-body" d="M27,9 C35,9 41,15 41,23 C41,26 40,29 38,31 C45,29 56,30 63,34 C69,37 74,31 79,24 C81,22 83,24 82,29 C80,38 77,46 72,53 C66,62 54,66 41,66 C25,66 15,57 15,44 C15,38 17,33 20,29 C16,26 14,21 15,17 C16,12 21,9 27,9 Z" fill="' +
+        (isHalf ? "#fef08a" : "#fde047") +
+        '" stroke="' +
+        (isHalf ? "#e11d48" : "#ca8a04") +
+        '" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M36,41 C45,38 56,41 60,48 C54,53 42,53 35,48 Z" fill="#fef9c3" opacity="0.6"/>' +
+        '<path d="M16,18 Q4,17 5,22 Q6,26 17,24 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<circle cx="27" cy="24" r="2.8" fill="#fb7185" opacity="0.55"/>' +
+        '<circle cx="24" cy="18" r="2.6" fill="#0f172a"/>' +
+        '<circle cx="23.2" cy="17.1" r="0.9" fill="#ffffff"/>' +
+        "</svg>";
+      const valSpan = document.createElement("span");
+      valSpan.className = "quick-shape-val";
+      valSpan.textContent = String(val);
+      btn.appendChild(valSpan);
+    } else if (currentPadStyle === "star") {
+      btn.innerHTML =
+        '<svg class="quick-shape-svg" viewBox="0 0 68 68" aria-hidden="true">' +
+        '<polygon class="star-poly" points="34,4 42.5,22.5 63,25 48,39 51.8,59.5 34,49.5 16.2,59.5 20,39 5,25 25.5,22.5" fill="' +
+        (isHalf ? "#ffe4e6" : "#fde047") +
+        '" stroke="' +
+        (isHalf ? "#e11d48" : "#d97706") +
+        '" stroke-width="3" stroke-linejoin="round"/>' +
+        "</svg>";
+      const valSpan = document.createElement("span");
+      valSpan.className = "quick-shape-val";
+      valSpan.textContent = String(val);
+      btn.appendChild(valSpan);
+    } else {
+      btn.textContent = String(val);
+    }
+
+    btn.onclick = onClickFn;
+    return btn;
+  }
+
   function renderQuickPad() {
     if (!quickPadEl) return;
     quickPadEl.innerHTML = "";
@@ -1090,25 +1375,49 @@
     const maxNum = maxMarks !== "" && !Number.isNaN(Number(maxMarks)) ? Number(maxMarks) : 10;
     const currentVal = currentInput.value !== "" ? Number(currentInput.value) : null;
 
+    const padHeader = document.createElement("div");
+    padHeader.className = "quick-pad-header";
+
     const label = document.createElement("span");
     label.className = "quick-pad-label";
     label.textContent = `Tap mark for ${qName}:`;
-    quickPadEl.appendChild(label);
+    padHeader.appendChild(label);
+
+    const stylePicker = document.createElement("div");
+    stylePicker.className = "quick-style-picker";
+    const styleTitle = document.createElement("span");
+    styleTitle.className = "quick-style-title";
+    styleTitle.textContent = "Button:";
+    stylePicker.appendChild(styleTitle);
+
+    PAD_STYLES.forEach((st) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "quick-style-chip" + (currentPadStyle === st.id ? " active" : "");
+      chip.setAttribute("data-pad-style", st.id);
+      chip.textContent = `${st.icon} ${st.label}`;
+      chip.onclick = function () {
+        currentPadStyle = st.id;
+        savePadStyle(st.id);
+        renderQuickPad();
+      };
+      stylePicker.appendChild(chip);
+    });
+    padHeader.appendChild(stylePicker);
+    quickPadEl.appendChild(padHeader);
 
     if (maxNum <= 10) {
       const stepsCount = Math.round(maxNum * 2);
       for (let s = 0; s <= stepsCount; s++) {
         const val = s / 2;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "quick-num-btn" + (s % 2 === 1 ? " is-half" : "");
-        if (currentVal !== null && currentVal === val) {
-          btn.classList.add("is-selected");
-        }
-        btn.textContent = String(val);
-        btn.onclick = function () {
-          applyMarkToCurrentRow(val);
-        };
+        const btn = createQuickNumButton(
+          val,
+          s % 2 === 1,
+          currentVal !== null && currentVal === val,
+          function () {
+            applyMarkToCurrentRow(val);
+          }
+        );
         quickPadEl.appendChild(btn);
       }
     } else {
@@ -1125,17 +1434,15 @@
       const maxInt = Math.floor(maxNum);
       for (let v = 0; v <= maxInt; v++) {
         const val = halfToggleActive && v + 0.5 <= maxNum ? v + 0.5 : v;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "quick-num-btn" + (val % 1 !== 0 ? " is-half" : "");
-        if (currentVal !== null && currentVal === val) {
-          btn.classList.add("is-selected");
-        }
-        btn.textContent = String(val);
-        btn.onclick = function () {
-          halfToggleActive = false;
-          applyMarkToCurrentRow(val);
-        };
+        const btn = createQuickNumButton(
+          val,
+          val % 1 !== 0,
+          currentVal !== null && currentVal === val,
+          function () {
+            halfToggleActive = false;
+            applyMarkToCurrentRow(val);
+          }
+        );
         quickPadEl.appendChild(btn);
       }
     }
@@ -1366,11 +1673,22 @@
     summaryBtn.title = "Open Big Total & CO Summary Card";
     summaryBtn.onclick = openBigSummaryModal;
 
+    const homeBtn = document.createElement("button");
+    homeBtn.type = "button";
+    homeBtn.id = "quickHomeBtn";
+    homeBtn.className = "quick-ctrl-btn quick-btn-home";
+    homeBtn.innerHTML = "🏠 Home";
+    homeBtn.title = "Go to CO-MASTER Home Page";
+    homeBtn.onclick = function () {
+      window.location.href = "index.html";
+    };
+
     controls.appendChild(backBtn);
     controls.appendChild(skipBtn);
     controls.appendChild(clearBtn);
     controls.appendChild(resetBtn);
     controls.appendChild(summaryBtn);
+    controls.appendChild(homeBtn);
 
     if (typeof window.submitStudentData === "function") {
       submitQuickBtn = document.createElement("button");
