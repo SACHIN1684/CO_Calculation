@@ -11,7 +11,44 @@
     let questionMarks = {};
     let coWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
 
+    const FIREBASE_RTDB = "https://co-master-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const LIVE_SESSION_KEY = "comaster_live_bp_" + cfg.pageId;
     let loadedFromShare = false;
+    let liveSession = null;
+    let liveEventSource = null;
+    let livePollTimer = null;
+    let hostPushTimer = null;
+    let lastSyncedToken = "";
+
+    function randomToken(len) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < len; i++) {
+            out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+    }
+
+    function loadLiveSession() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(LIVE_SESSION_KEY) || "null");
+            if (raw && raw.roomId && (raw.mode === "host" || raw.mode === "viewer")) {
+                return raw;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function saveLiveSession(sess) {
+        liveSession = sess;
+        try {
+            if (sess) {
+                localStorage.setItem(LIVE_SESSION_KEY, JSON.stringify(sess));
+            } else {
+                localStorage.removeItem(LIVE_SESSION_KEY);
+            }
+        } catch (e) {}
+    }
 
     function buildBlueprintToken() {
         recomputeAllWeights();
@@ -24,54 +61,267 @@
         return `v1.${marksPart}.${cosPart}`;
     }
 
-    function getShareBlueprintUrl() {
+    function ensureHostRoom(forceNew) {
+        if (!forceNew && liveSession && liveSession.mode === "host" && liveSession.roomId && liveSession.hostKey) {
+            return liveSession;
+        }
+        const sess = {
+            mode: "host",
+            roomId: "BP" + randomToken(6),
+            hostKey: "HK" + randomToken(16)
+        };
+        saveLiveSession(sess);
+        return sess;
+    }
+
+    function getShareBlueprintUrl(roomId) {
         const base =
             window.location.protocol === "http:" || window.location.protocol === "https:"
                 ? `${window.location.origin}${window.location.pathname}`
                 : `https://co-calc.onrender.com/${window.location.pathname.split("/").pop() || "EST_CO_Calc_WOL.html"}`;
-        return `${base}?bp=${encodeURIComponent(buildBlueprintToken())}`;
+        return `${base}?live=${encodeURIComponent(roomId)}&bp=${encodeURIComponent(buildBlueprintToken())}`;
+    }
+
+    function applyBlueprintTokenToState(rawBp, updateDom) {
+        if (!rawBp || !rawBp.startsWith("v1.")) return false;
+        const parts = rawBp.split(".");
+        if (parts.length !== 3) return false;
+        const marksArr = parts[1].split("-").map(n => parseInt(n, 10));
+        const cosArr = parts[2].split("-").map(n => parseInt(n, 10));
+        if (marksArr.length !== QUESTIONS.length || cosArr.length !== QUESTIONS.length) return false;
+
+        const nextMarks = {};
+        const nextCOs = {};
+        QUESTIONS.forEach((q, idx) => {
+            const m = marksArr[idx];
+            nextMarks[q] = Number.isFinite(m) && m >= 0 && m <= 10 ? m : (cfg.defaultMarks[q] ?? 0);
+            const cIdx = cosArr[idx];
+            if (cIdx >= 1 && cIdx <= 5) {
+                nextCOs[q] = COS[cIdx - 1];
+            }
+        });
+        questionMarks = nextMarks;
+        selectedCOs = nextCOs;
+        lastSyncedToken = rawBp;
+
+        if (updateDom) {
+            document.querySelectorAll("tr[data-question] select").forEach(select => {
+                const q = select.closest("tr").getAttribute("data-question");
+                select.value = questionMarks[q] ?? 0;
+            });
+            recomputeAllWeights();
+            persistData();
+            syncPillVisuals();
+            updateCOWeights();
+        } else {
+            recomputeAllWeights();
+            persistData();
+        }
+        return true;
+    }
+
+    function pushLiveBlueprintNow() {
+        if (!liveSession || liveSession.mode !== "host" || !liveSession.roomId || !liveSession.hostKey) {
+            return Promise.resolve(false);
+        }
+        const token = buildBlueprintToken();
+        lastSyncedToken = token;
+        const payload = {
+            token,
+            hostKey: liveSession.hostKey,
+            pageId: cfg.pageId,
+            updatedAt: Date.now()
+        };
+        return fetch(`${FIREBASE_RTDB}/blueprints/${encodeURIComponent(liveSession.roomId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        })
+            .then(res => {
+                if (res.ok) {
+                    updateLiveStatusBanner(`Live Auto-Sync ON (Room: ${liveSession.roomId}) — Edits push automatically to colleagues`);
+                    return true;
+                }
+                return false;
+            })
+            .catch(() => false);
+    }
+
+    function scheduleHostPush() {
+        if (!liveSession || liveSession.mode !== "host") return;
+        clearTimeout(hostPushTimer);
+        hostPushTimer = setTimeout(function () {
+            pushLiveBlueprintNow();
+        }, 180);
+    }
+
+    function stopLiveSubscriptions() {
+        if (liveEventSource) {
+            try { liveEventSource.close(); } catch (e) {}
+            liveEventSource = null;
+        }
+        if (livePollTimer) {
+            clearInterval(livePollTimer);
+            livePollTimer = null;
+        }
+    }
+
+    function handleIncomingRemoteData(remoteObj) {
+        if (!remoteObj || typeof remoteObj.token !== "string") return;
+        if (remoteObj.token === lastSyncedToken) return;
+        const ok = applyBlueprintTokenToState(remoteObj.token, true);
+        if (ok) {
+            updateLiveStatusBanner(
+                `🔄 Updated live by Host (Room: ${liveSession.roomId}) at ${new Date().toLocaleTimeString()}`
+            );
+        }
+    }
+
+    function startViewerLiveSync(roomId) {
+        stopLiveSubscriptions();
+        const url = `${FIREBASE_RTDB}/blueprints/${encodeURIComponent(roomId)}.json`;
+
+        // Initial immediate fetch to catch any edits made after QR/link was generated
+        fetch(`${url}?t=${Date.now()}`, { cache: "no-store" })
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => handleIncomingRemoteData(data))
+            .catch(() => {});
+
+        // Real-time SSE listener
+        if (typeof window.EventSource === "function") {
+            try {
+                liveEventSource = new EventSource(url);
+                liveEventSource.addEventListener("put", function (ev) {
+                    try {
+                        const parsed = JSON.parse(ev.data);
+                        if (parsed && parsed.path === "/" && parsed.data) {
+                            handleIncomingRemoteData(parsed.data);
+                        }
+                    } catch (e) {}
+                });
+                liveEventSource.addEventListener("patch", function () {
+                    fetch(`${url}?t=${Date.now()}`, { cache: "no-store" })
+                        .then(r => (r.ok ? r.json() : null))
+                        .then(data => handleIncomingRemoteData(data))
+                        .catch(() => {});
+                });
+                liveEventSource.onerror = function () {
+                    // Fallback poll every 4s if SSE is interrupted
+                    if (!livePollTimer && liveSession && liveSession.mode === "viewer") {
+                        livePollTimer = setInterval(function () {
+                            fetch(`${url}?t=${Date.now()}`, { cache: "no-store" })
+                                .then(r => (r.ok ? r.json() : null))
+                                .then(data => handleIncomingRemoteData(data))
+                                .catch(() => {});
+                        }, 4000);
+                    }
+                };
+                return;
+            } catch (e) {}
+        }
+
+        livePollTimer = setInterval(function () {
+            fetch(`${url}?t=${Date.now()}`, { cache: "no-store" })
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => handleIncomingRemoteData(data))
+                .catch(() => {});
+        }, 4000);
+    }
+
+    function unlinkLiveSync() {
+        stopLiveSubscriptions();
+        saveLiveSession(null);
+        const banner = document.getElementById("bpLiveBanner");
+        if (banner) banner.remove();
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("live")) {
+            params.delete("live");
+            const qs = params.toString();
+            const cleanUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, "", cleanUrl);
+            }
+        }
+    }
+
+    function updateLiveStatusBanner(msg) {
+        if (!liveSession) return;
+        const panel = document.querySelector(".main-wrap .panel");
+        if (!panel) return;
+        let banner = document.getElementById("bpLiveBanner");
+        if (!banner) {
+            banner = document.createElement("div");
+            banner.id = "bpLiveBanner";
+            panel.insertBefore(banner, panel.firstChild);
+        }
+        const isHost = liveSession.mode === "host";
+        banner.className = "bp-live-banner" + (isHost ? " is-host" : "");
+        const defaultMsg = isHost
+            ? `🟢 Live Sync Host (Room: ${liveSession.roomId}) — Any change auto-updates colleagues`
+            : `🔵 Connected Live (Room: ${liveSession.roomId}) — Auto-updating in real time`;
+        banner.innerHTML =
+            `<span>${msg || defaultMsg}</span>` +
+            `<button type="button" class="bp-live-unlink" id="bpLiveUnlinkBtn">${isHost ? "Stop Live Sync" : "Unlink"}</button>`;
+        document.getElementById("bpLiveUnlinkBtn").onclick = unlinkLiveSync;
     }
 
     function tryApplySharedBlueprintFromUrl() {
         try {
             const params = new URLSearchParams(window.location.search);
+            const liveParam = (params.get("live") || "").trim();
             const rawBp = params.get("bp");
-            if (!rawBp || !rawBp.startsWith("v1.")) return false;
-            const parts = rawBp.split(".");
-            if (parts.length !== 3) return false;
-            const marksArr = parts[1].split("-").map(n => parseInt(n, 10));
-            const cosArr = parts[2].split("-").map(n => parseInt(n, 10));
-            if (marksArr.length !== QUESTIONS.length || cosArr.length !== QUESTIONS.length) return false;
+            const savedSess = loadLiveSession();
 
-            const nextMarks = {};
-            const nextCOs = {};
-            QUESTIONS.forEach((q, idx) => {
-                const m = marksArr[idx];
-                nextMarks[q] = Number.isFinite(m) && m >= 0 && m <= 10 ? m : (cfg.defaultMarks[q] ?? 0);
-                const cIdx = cosArr[idx];
-                if (cIdx >= 1 && cIdx <= 5) {
-                    nextCOs[q] = COS[cIdx - 1];
-                }
-            });
-            questionMarks = nextMarks;
-            selectedCOs = nextCOs;
-            recomputeAllWeights();
-            persistData();
-            loadedFromShare = true;
-
-            params.delete("bp");
-            const cleanQs = params.toString();
-            const cleanUrl = window.location.pathname + (cleanQs ? "?" + cleanQs : "") + window.location.hash;
-            if (window.history && window.history.replaceState) {
-                window.history.replaceState(null, "", cleanUrl);
+            let appliedSnapshot = false;
+            if (rawBp && applyBlueprintTokenToState(rawBp, false)) {
+                loadedFromShare = true;
+                appliedSnapshot = true;
             }
-            return true;
+
+            if (liveParam) {
+                if (savedSess && savedSess.mode === "host" && savedSess.roomId === liveParam) {
+                    liveSession = savedSess;
+                } else {
+                    saveLiveSession({ mode: "viewer", roomId: liveParam });
+                }
+                if (params.has("bp")) {
+                    params.delete("bp");
+                    const cleanQs = params.toString();
+                    const cleanUrl = window.location.pathname + (cleanQs ? "?" + cleanQs : "") + window.location.hash;
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState(null, "", cleanUrl);
+                    }
+                }
+                return appliedSnapshot || true;
+            }
+
+            if (savedSess) {
+                liveSession = savedSess;
+            }
+
+            if (appliedSnapshot) {
+                params.delete("bp");
+                const cleanQs = params.toString();
+                const cleanUrl = window.location.pathname + (cleanQs ? "?" + cleanQs : "") + window.location.hash;
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, "", cleanUrl);
+                }
+                return true;
+            }
+            return false;
         } catch (e) {
             return false;
         }
     }
 
     function showLoadedShareBanner() {
+        if (liveSession) {
+            updateLiveStatusBanner();
+            if (liveSession.mode === "viewer") {
+                startViewerLiveSync(liveSession.roomId);
+            }
+            return;
+        }
         if (!loadedFromShare) return;
         const panel = document.querySelector(".main-wrap .panel");
         if (!panel || document.getElementById("bpLoadedBanner")) return;
@@ -96,10 +346,11 @@
         modal.innerHTML = `
             <div class="bp-share-card">
                 <div class="bp-share-head">
-                    <h3><i class="fas fa-qrcode" style="margin-right:8px;"></i>Share Paper Blueprint</h3>
+                    <h3><i class="fas fa-qrcode" style="margin-right:8px;"></i>Share Live Paper Blueprint</h3>
                     <button type="button" class="bp-share-close" id="bpShareCloseBtn">✕</button>
                 </div>
                 <div class="bp-share-body">
+                    <div class="bp-live-pill" id="bpModalLivePill">🟢 Live Auto-Sync Enabled</div>
                     <div class="bp-qr-box" id="bpQrContainer"></div>
                     <div class="bp-share-meta" id="bpShareMeta"></div>
                     <div class="bp-link-row">
@@ -112,6 +363,9 @@
                         <button type="button" class="bp-share-btn bp-dl-btn" id="bpDownloadQrBtn">
                             <i class="fas fa-download"></i> Save QR PNG
                         </button>
+                        <button type="button" class="bp-share-btn bp-new-btn" id="bpNewRoomBtn" title="Create a fresh link for another paper">
+                            <i class="fas fa-sync-alt"></i> New Link
+                        </button>
                     </div>
                 </div>
             </div>
@@ -123,18 +377,28 @@
         return modal;
     }
 
-    window.openShareBlueprint = function () {
+    window.openShareBlueprint = function (forceNewRoom) {
         recomputeAllWeights();
+        stopLiveSubscriptions();
+        const sess = ensureHostRoom(Boolean(forceNewRoom));
+        pushLiveBlueprintNow();
+        updateLiveStatusBanner();
+
         const mappedCount = Object.keys(selectedCOs).filter(q => COS.includes(selectedCOs[q])).length;
-        const shareUrl = getShareBlueprintUrl();
+        const shareUrl = getShareBlueprintUrl(sess.roomId);
         const modal = ensureShareModal();
 
+        const pillEl = document.getElementById("bpModalLivePill");
         const qrContainer = document.getElementById("bpQrContainer");
         const metaEl = document.getElementById("bpShareMeta");
         const linkInput = document.getElementById("bpShareLinkInput");
         const copyBtn = document.getElementById("bpCopyLinkBtn");
         const dlBtn = document.getElementById("bpDownloadQrBtn");
+        const newRoomBtn = document.getElementById("bpNewRoomBtn");
 
+        if (pillEl) {
+            pillEl.textContent = `🟢 Live Room: ${sess.roomId} • Edits auto-sync without re-sharing!`;
+        }
         linkInput.value = shareUrl;
         const coSummary = COS.filter(c => (coWeights[c] || 0) > 0)
             .map(c => `${c}: ${coWeights[c]}`)
@@ -142,7 +406,7 @@
         metaEl.textContent =
             mappedCount > 0
                 ? `${mappedCount}/${QUESTIONS.length} Questions Mapped (${coSummary})`
-                : "No COs mapped yet — current max marks will be shared.";
+                : "Share now — as you select COs, colleagues' screens update automatically!";
 
         let qrObj = null;
         if (typeof window.__coMasterQr === "function") {
@@ -175,6 +439,12 @@
             }
         };
 
+        if (newRoomBtn) {
+            newRoomBtn.onclick = function () {
+                window.openShareBlueprint(true);
+            };
+        }
+
         dlBtn.onclick = function () {
             if (!qrObj) return;
             const n = qrObj.getModuleCount();
@@ -197,9 +467,9 @@
             }
             ctx.font = "bold 15px Arial, sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("CO-MASTER Paper Blueprint QR", size / 2, size + 22);
+            ctx.fillText(`CO-MASTER Live Blueprint (${sess.roomId})`, size / 2, size + 22);
             const a = document.createElement("a");
-            a.download = `CO-MASTER_Blueprint_${cfg.pageId}.png`;
+            a.download = `CO-MASTER_Live_Blueprint_${sess.roomId}.png`;
             a.href = canvas.toDataURL("image/png");
             a.click();
         };
@@ -215,12 +485,16 @@
         btn.id = "shareBlueprintBtn";
         btn.className = "btn-action btn-share-bp";
         btn.innerHTML = '<i class="fas fa-qrcode"></i> Share Blueprint';
-        btn.onclick = window.openShareBlueprint;
+        btn.onclick = function () {
+            window.openShareBlueprint(false);
+        };
         resetGroup.appendChild(btn);
     }
 
     function loadInitialState() {
-        if (tryApplySharedBlueprintFromUrl()) {
+        tryApplySharedBlueprintFromUrl();
+        if (loadedFromShare) {
+            applyDefaultMarksIfEmpty();
             return;
         }
         if (cfg.storageMode === "bundle") {
@@ -417,6 +691,7 @@
         persistData();
         syncPillVisuals();
         updateCOWeights();
+        scheduleHostPush();
     };
 
     function animateSlide(labelEl, firstRect, rowEl, isReveal) {
