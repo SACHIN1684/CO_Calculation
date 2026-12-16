@@ -25,10 +25,64 @@
 
   let currentPadStyle = getSavedPadStyle();
 
+  const KEYPAD_POS_KEY = "comaster_keypad_pos_v1";
+  const KEYPAD_POSITIONS = [
+    { id: "bottom", icon: "⬇", label: "Lower" },
+    { id: "top", icon: "⬆", label: "Top" },
+    { id: "middle", icon: "↕", label: "Middle" }
+  ];
+
+  function getSavedKeypadPos() {
+    try {
+      const saved = localStorage.getItem(KEYPAD_POS_KEY);
+      if (saved && KEYPAD_POSITIONS.some((p) => p.id === saved)) return saved;
+    } catch (e) {}
+    return "bottom";
+  }
+
+  function saveKeypadPos(pos) {
+    try {
+      localStorage.setItem(KEYPAD_POS_KEY, pos);
+    } catch (e) {}
+  }
+
+  let currentKeypadPos = getSavedKeypadPos();
+
+  const VIEW_MODE_KEY = "comaster_calc_view_v1";
+  function getSavedViewMode() {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_KEY);
+      if (saved === "tv" || saved === "table") return saved;
+    } catch (e) {}
+    return "tv";
+  }
+  function saveViewMode(mode) {
+    try {
+      localStorage.setItem(VIEW_MODE_KEY, mode);
+    } catch (e) {}
+  }
+  let currentViewMode = getSavedViewMode();
+
+  let shellEl = null;
+  let lcdWrapEl = null;
+  let screenSlotEl = null;
+  let tvScreenEl = null;
+  let tvBadgeEl = null;
+  let tvMainMsgEl = null;
+  let tvSubMsgEl = null;
+  let tvQStripEl = null;
+  let tvTotalValEl = null;
+  let tvTotalDenomEl = null;
+  let tvFilledPillEl = null;
+  let tvCoListEl = null;
+  let tvRoomChipSlot = null;
+  let lastAddedEntry = null;
+  let topRowEl = null;
   let barEl = null;
   let scrollBoxEl = null;
   let statusEl = null;
   let hintEl = null;
+  let lcdTotalEl = null;
   let modalEl = null;
   let summaryBtn = null;
   let skipBtn = null;
@@ -43,46 +97,370 @@
     const style = document.createElement("style");
     style.id = "quick-marks-styles";
     style.textContent = `
+      /* Real Calculator Shell wrapping LCD Header, Screen/TV & Movable Keypad (Top / Middle / Lower) */
+      .calc-shell-box,
+      .calc-lcd-wrap,
+      .calc-lcd-header,
+      .calc-screen-slot,
+      .calc-tv-screen,
+      .quick-table-scroll,
       .quick-marks-bar {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+      }
+      #calcShellBox[data-view-mode="tv"]:not([data-keypad-pos="middle"]) .calc-lcd-wrap {
+        display: none;
+      }
+      #calcShellBox[data-view-mode="tv"] .quick-table-scroll {
+        display: none !important;
+      }
+      #calcShellBox[data-view-mode="table"] .calc-tv-screen {
+        display: none !important;
+      }
+      .calc-tv-screen {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        background: #ffffff;
-        border: 2px solid #cbd5e1;
-        border-left: 6px solid #c01520;
-        border-radius: 14px;
-        padding: 14px 16px;
-        margin: 12px 0 10px;
-        text-align: left;
-        color: #1e293b;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        background: radial-gradient(circle at 22% 18%, #102a43 0%, #091526 58%, #050c17 100%);
+        border: 3.5px solid #334155;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow:
+          inset 0 0 32px rgba(56, 189, 248, 0.14),
+          0 10px 26px rgba(15, 23, 42, 0.28);
+        color: #f8fafc;
       }
-      .quick-top-row {
+      .calc-tv-topbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        padding: 7px 12px;
+        background: rgba(15, 23, 42, 0.78);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .calc-tv-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        text-transform: uppercase;
+      }
+      .calc-tv-live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 8px #22c55e;
+        display: inline-block;
+      }
+      .calc-view-toggle-btn {
+        margin: 0 !important;
+        padding: 4px 10px !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        border-radius: 999px !important;
+        border: 1px solid rgba(148, 163, 184, 0.45) !important;
+        background: rgba(30, 41, 59, 0.9) !important;
+        color: #e2e8f0 !important;
+        cursor: pointer;
+        transform: none !important;
+        transition: all 0.14s ease;
+      }
+      .calc-view-toggle-btn:hover {
+        background: #334155 !important;
+        color: #fde047 !important;
+      }
+      .calc-tv-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 190px;
+        min-height: 185px;
+      }
+      .calc-tv-main {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px 12px;
+        min-width: 0;
+      }
+      .calc-tv-badge {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.42);
+        color: #7dd3fc;
+      }
+      .calc-tv-badge.tone-success {
+        background: rgba(34, 197, 94, 0.18);
+        border-color: rgba(74, 222, 128, 0.5);
+        color: #4ade80;
+      }
+      .calc-tv-badge.tone-warn {
+        background: rgba(245, 158, 11, 0.2);
+        border-color: rgba(251, 191, 36, 0.55);
+        color: #fbbf24;
+      }
+      @keyframes calcTvPop {
+        0% { transform: scale(0.95); opacity: 0.55; }
+        60% { transform: scale(1.03); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .calc-tv-main-msg {
+        font-size: clamp(22px, 3.2vw, 33px);
+        font-weight: 900;
+        line-height: 1.18;
+        color: #ffffff;
+        text-shadow: 0 2px 14px rgba(56, 189, 248, 0.25);
+        word-break: break-word;
+      }
+      .calc-tv-main-msg.tone-success {
+        color: #86efac;
+        text-shadow: 0 2px 16px rgba(74, 222, 128, 0.3);
+      }
+      .calc-tv-main-msg.tone-warn {
+        color: #fde047;
+      }
+      .calc-tv-main-msg.tv-pop {
+        animation: calcTvPop 0.26s ease-out;
+      }
+      .calc-tv-sub-msg {
+        font-size: 14px;
+        font-weight: 700;
+        color: #cbd5e1;
+      }
+      .calc-tv-q-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.22);
+      }
+      button.calc-tv-q-pill {
+        margin: 0 !important;
+        padding: 3px 7px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        border-radius: 7px !important;
+        border: 1px solid rgba(148, 163, 184, 0.28) !important;
+        background: rgba(15, 23, 42, 0.65) !important;
+        color: #94a3b8 !important;
+        cursor: pointer;
+        transform: none !important;
+        min-width: 0 !important;
+      }
+      button.calc-tv-q-pill.is-filled {
+        background: rgba(22, 163, 74, 0.22) !important;
+        border-color: rgba(74, 222, 128, 0.48) !important;
+        color: #bbf7d0 !important;
+      }
+      button.calc-tv-q-pill.is-active {
+        border-color: #facc15 !important;
+        background: rgba(234, 179, 8, 0.22) !important;
+        color: #fef08a !important;
+        box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35);
+      }
+      .calc-tv-side {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 12px 10px;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(6, 20, 32, 0.92) 100%);
+        border-left: 1.5px solid rgba(56, 189, 248, 0.28);
+        text-align: center;
+      }
+      .calc-tv-side-label {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #7dd3fc;
+        text-transform: uppercase;
+      }
+      .calc-tv-total-box {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 3px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .calc-tv-total-val {
+        font-size: clamp(28px, 4vw, 38px);
+        font-weight: 900;
+        line-height: 1;
+        color: #fde047;
+        text-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+      }
+      .calc-tv-total-denom {
+        font-size: 14px;
+        font-weight: 800;
+        color: #94a3b8;
+      }
+      .calc-tv-filled-pill {
+        font-size: 11px;
+        font-weight: 700;
+        color: #cbd5e1;
+        background: rgba(51, 65, 85, 0.65);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .calc-tv-co-mini {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        margin-top: 2px;
+      }
+      .calc-tv-co-tag {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        color: #e2e8f0;
+      }
+      .calc-shell-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+        border: 2px solid #94a3b8;
+        border-radius: 22px;
+        padding: 12px;
+        margin: 10px 0 14px;
+        box-shadow:
+          0 16px 34px rgba(15, 23, 42, 0.16),
+          inset 0 2px 0 rgba(255, 255, 255, 0.85),
+          inset 0 -3px 0 rgba(100, 116, 139, 0.35);
+      }
+      html[data-theme="dark"] #calcShellBox {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+        border-color: #334155 !important;
+        box-shadow:
+          0 16px 36px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.5) !important;
+      }
+      .calc-lcd-wrap {
+        display: flex;
+        flex-direction: column;
+        background: #0b1324;
+        border: 3px solid #334155;
+        border-radius: 14px;
+        padding: 6px;
+        box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35);
+      }
+      .calc-lcd-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 11px 10px;
+        background: linear-gradient(135deg, #0f1c2e 0%, #112a26 100%);
+        border: 1px solid rgba(52, 211, 153, 0.25);
+        border-radius: 9px;
+        margin-bottom: 0;
+      }
+      .calc-lcd-brand-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: space-between;
+        margin-bottom: 3px;
+      }
+      .calc-lcd-brand {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+        text-transform: uppercase;
+      }
+      .calc-lcd-total {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 14px;
+        font-weight: 900;
+        color: #fde047;
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(250, 204, 21, 0.42);
+        padding: 3px 10px;
+        border-radius: 999px;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+      }
+      .quick-marks-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+        border: 1.5px solid #cbd5e1;
+        border-top: 3px solid #94a3b8;
+        border-radius: 16px;
+        padding: 12px 14px 14px;
+        margin: 0;
+        text-align: left;
+        color: #1e293b;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 8px rgba(15, 23, 42, 0.06);
+      }
+      html[data-theme="dark"] #calcShellBox .quick-marks-bar {
+        background: linear-gradient(180deg, #162032 0%, #0f172a 100%) !important;
+        border-color: #334155 !important;
+        border-top-color: #475569 !important;
+        color: #f8fafc !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+      }
+      .quick-top-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
       }
       .quick-marks-controls {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
         gap: 6px;
+        width: 100%;
       }
       .quick-marks-bar button.quick-ctrl-btn {
         margin: 0 !important;
-        padding: 9px 13px !important;
-        font-size: 14px !important;
-        font-weight: 700 !important;
-        border-radius: 8px !important;
-        border: none !important;
+        padding: 8px 12px !important;
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(15, 23, 42, 0.14) !important;
+        border-bottom: 3px solid rgba(15, 23, 42, 0.25) !important;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        transition: all 0.15s ease;
+        transition: transform 0.1s ease, filter 0.15s ease;
         transform: none !important;
+      }
+      .quick-marks-bar button.quick-ctrl-btn:active {
+        transform: translateY(1.5px) !important;
+        border-bottom-width: 1.5px !important;
       }
       .quick-btn-nav {
         background: #e2e8f0 !important;
@@ -131,30 +509,59 @@
         flex-direction: column;
         gap: 2px;
         flex: 1;
-        min-width: 220px;
+        min-width: 200px;
       }
-      .quick-status-text {
-        font-size: 17px;
+      html #calcShellBox .calc-lcd-header .quick-status-text {
+        font-size: 16.5px;
         font-weight: 800;
-        color: #0f172a;
+        color: #f8fafc !important;
       }
-      .quick-status-text.warn {
-        color: #b45309;
+      html #calcShellBox .calc-lcd-header .quick-status-text.warn {
+        color: #fbbf24 !important;
       }
-      .quick-status-text.success {
-        color: #15803d;
+      html #calcShellBox .calc-lcd-header .quick-status-text.success {
+        color: #4ade80 !important;
       }
-      .quick-hint-text {
-        font-size: 12.5px;
-        color: #475569;
+      html #calcShellBox .calc-lcd-header .quick-hint-text {
+        font-size: 12px;
+        color: #94a3b8 !important;
       }
       .quick-pad-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
         gap: 10px;
-        padding: 12px 2px 4px;
+        padding: 10px 4px 2px;
         border-top: 1.5px dashed #cbd5e1;
+      }
+      html[data-theme="dark"] #calcShellBox .quick-pad-row {
+        border-top-color: #334155 !important;
+      }
+      .calc-shell-box[data-keypad-pos="bottom"] .quick-pad-row {
+        border-top: none;
+        border-bottom: 1.5px dashed #cbd5e1;
+        padding: 2px 4px 10px;
+      }
+      html[data-theme="dark"] #calcShellBox[data-keypad-pos="bottom"] .quick-pad-row {
+        border-bottom-color: #334155 !important;
+      }
+      html[data-theme="dark"] #calcShellBox .quick-pad-label {
+        color: #f8fafc !important;
+      }
+      html[data-theme="dark"] #calcShellBox .quick-style-picker {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+      }
+      html[data-theme="dark"] #calcShellBox .quick-style-title {
+        color: #94a3b8 !important;
+      }
+      html[data-theme="dark"] #calcShellBox button.quick-style-chip {
+        color: #cbd5e1 !important;
+      }
+      html[data-theme="dark"] #calcShellBox button.quick-style-chip.active {
+        background: #fde047 !important;
+        color: #0f172a !important;
       }
       .quick-pad-header {
         width: 100%;
@@ -170,6 +577,14 @@
         font-weight: 800;
         color: #0f172a;
       }
+      .quick-pickers-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        max-width: 100%;
+      }
       .quick-style-picker {
         display: inline-flex;
         flex-wrap: wrap;
@@ -179,12 +594,31 @@
         padding: 4px 6px;
         border-radius: 999px;
         border: 1px solid #cbd5e1;
+        max-width: 100%;
       }
       .quick-style-title {
         font-size: 11.5px;
         font-weight: 700;
         color: #475569;
         padding: 0 4px;
+      }
+      .quick-style-select {
+        margin: 0 !important;
+        padding: 4px 10px !important;
+        font-size: 12.5px !important;
+        font-weight: 800 !important;
+        border-radius: 999px !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        cursor: pointer;
+        outline: none;
+        min-height: 28px;
+      }
+      html[data-theme="dark"] #calcShellBox .quick-style-select {
+        background: #1e293b !important;
+        color: #fde047 !important;
+        border-color: #475569 !important;
       }
       .quick-marks-bar button.quick-style-chip {
         margin: 0 !important;
@@ -390,14 +824,22 @@
         color: #ffffff !important;
       }
 
-      /* Self-contained scrollable table box for clean PC & Mobile row-wise scrolling */
+      /* Tactile 3D key depth for calculator buttons */
+      .quick-marks-bar button.quick-num-btn.style-box {
+        border-bottom: 4px solid #94a3b8 !important;
+      }
+      .quick-marks-bar button.quick-num-btn:active {
+        transform: translateY(2px) scale(0.97) !important;
+      }
+
+      /* Self-contained scrollable table screen inside calculator bezel */
       .quick-table-scroll {
-        max-height: 310px;
+        max-height: 295px;
         overflow-y: auto;
         overflow-x: auto;
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        margin-top: 8px;
+        border: 2.5px solid #334155;
+        border-radius: 13px;
+        margin-top: 0;
         background: #ffffff;
         scroll-behavior: smooth;
       }
@@ -421,27 +863,84 @@
         transition: background-color 0.25s ease;
       }
       @media (max-width: 600px) {
-        .quick-marks-bar {
-          padding: 12px 12px;
-          gap: 10px;
-          margin: 8px 0 8px;
+        .container {
+          box-sizing: border-box !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          padding-left: 10px !important;
+          padding-right: 10px !important;
         }
-        .quick-status-text {
-          font-size: 15px;
+        .calc-shell-box {
+          padding: 8px;
+          border-radius: 18px;
+          gap: 8px;
+        }
+        .calc-lcd-wrap {
+          padding: 5px;
+          border-radius: 12px;
+        }
+        .calc-tv-grid {
+          grid-template-columns: minmax(0, 1fr) 114px;
+          min-height: 150px;
+        }
+        .calc-tv-main {
+          padding: 10px 10px 9px;
+          gap: 7px;
+        }
+        .calc-tv-main-msg {
+          font-size: 20px;
+        }
+        .calc-tv-sub-msg {
+          font-size: 12.5px;
+        }
+        .calc-tv-side {
+          padding: 10px 6px;
+          gap: 5px;
+        }
+        .calc-tv-total-val {
+          font-size: 25px;
+        }
+        .calc-tv-total-denom {
+          font-size: 12px;
+        }
+        button.calc-tv-q-pill {
+          padding: 2.5px 6px !important;
+          font-size: 10.5px !important;
+        }
+        .quick-pickers-wrap {
+          justify-content: flex-start;
+        }
+        .calc-lcd-header {
+          padding: 7px 9px;
+          margin-bottom: 6px;
+          gap: 4px;
+        }
+        .calc-lcd-total {
+          font-size: 12.5px;
+          padding: 2px 8px;
+        }
+        .quick-marks-bar {
+          padding: 10px 10px 12px;
+          gap: 8px;
+          margin: 0;
+          border-radius: 13px;
+        }
+        html #calcShellBox .calc-lcd-header .quick-status-text {
+          font-size: 14px;
         }
         .quick-hint-text {
           display: none;
         }
         .quick-marks-bar button.quick-ctrl-btn {
-          padding: 7px 10px !important;
-          font-size: 12.5px !important;
+          padding: 6px 9px !important;
+          font-size: 12px !important;
         }
         .quick-pad-row {
           gap: 8px;
-          padding: 10px 0 2px;
+          padding: 8px 0 2px;
         }
         .quick-pad-label {
-          font-size: 14px;
+          font-size: 13.5px;
         }
         .quick-marks-bar button.quick-style-chip {
           padding: 3px 8px !important;
@@ -451,38 +950,55 @@
           flex: 1 0 50px;
           max-width: 74px;
           min-width: 48px;
-          padding: 11px 10px !important;
+          padding: 10px 9px !important;
           font-size: 17px !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-duck,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-duck {
-          width: 66px;
-          min-width: 66px;
-          height: 56px;
+          width: 64px;
+          min-width: 64px;
+          height: 54px;
           padding: 0 !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-coin,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-coin {
-          width: 50px !important;
-          min-width: 50px !important;
-          height: 50px !important;
-          font-size: 16px !important;
+          width: 48px !important;
+          min-width: 48px !important;
+          height: 48px !important;
+          font-size: 15.5px !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-star,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
-          width: 58px;
-          min-width: 58px;
-          height: 58px;
+          width: 56px;
+          min-width: 56px;
+          height: 56px;
           padding: 0 !important;
         }
         .quick-shape-val {
-          font-size: 14.5px;
+          font-size: 14px;
         }
         .quick-marks-bar button.quick-num-btn.is-half .quick-shape-val {
-          font-size: 13px;
+          font-size: 12.5px;
         }
         .quick-table-scroll {
-          max-height: 250px;
+          max-height: 205px;
+        }
+        #calcShellBox .quick-table-scroll table {
+          width: 100% !important;
+          table-layout: fixed !important;
+        }
+        #calcShellBox .quick-table-scroll th,
+        #calcShellBox .quick-table-scroll td {
+          padding: 6px 4px !important;
+          font-size: 13px !important;
+          word-wrap: break-word;
+        }
+        #calcShellBox .quick-table-scroll td input {
+          width: 100% !important;
+          min-width: 0 !important;
+          max-width: 76px !important;
+          padding: 4px 6px !important;
+          box-sizing: border-box !important;
         }
         .big-eval-total-score {
           font-size: 30px !important;
@@ -2769,27 +3285,62 @@
     label.textContent = `Tap mark for ${qName}:`;
     padHeader.appendChild(label);
 
-    const stylePicker = document.createElement("div");
+    const pickersWrap = document.createElement("div");
+    pickersWrap.className = "quick-pickers-wrap";
+
+    const posPicker = document.createElement("label");
+    posPicker.className = "quick-style-picker quick-pos-picker";
+    posPicker.setAttribute("for", "quickKeypadPosSelect");
+    const posTitle = document.createElement("span");
+    posTitle.className = "quick-style-title";
+    posTitle.textContent = "Keypad:";
+    posPicker.appendChild(posTitle);
+
+    const posSelect = document.createElement("select");
+    posSelect.id = "quickKeypadPosSelect";
+    posSelect.className = "quick-style-select";
+    posSelect.title = "Choose Keypad Position (Lower, Top, or Middle)";
+    KEYPAD_POSITIONS.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.icon} ${p.label}`;
+      if (currentKeypadPos === p.id) opt.selected = true;
+      posSelect.appendChild(opt);
+    });
+    posSelect.onchange = function () {
+      applyKeypadPosition(posSelect.value);
+      renderQuickPad();
+    };
+    posPicker.appendChild(posSelect);
+    pickersWrap.appendChild(posPicker);
+
+    const stylePicker = document.createElement("label");
     stylePicker.className = "quick-style-picker";
+    stylePicker.setAttribute("for", "quickPadStyleSelect");
     const styleTitle = document.createElement("span");
     styleTitle.className = "quick-style-title";
     styleTitle.textContent = "Button:";
     stylePicker.appendChild(styleTitle);
 
+    const styleSelect = document.createElement("select");
+    styleSelect.id = "quickPadStyleSelect";
+    styleSelect.className = "quick-style-select";
+    styleSelect.title = "Choose Mark Button Style";
     PAD_STYLES.forEach((st) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "quick-style-chip" + (currentPadStyle === st.id ? " active" : "");
-      chip.setAttribute("data-pad-style", st.id);
-      chip.textContent = `${st.icon} ${st.label}`;
-      chip.onclick = function () {
-        currentPadStyle = st.id;
-        savePadStyle(st.id);
-        renderQuickPad();
-      };
-      stylePicker.appendChild(chip);
+      const opt = document.createElement("option");
+      opt.value = st.id;
+      opt.textContent = `${st.icon} ${st.label}`;
+      if (currentPadStyle === st.id) opt.selected = true;
+      styleSelect.appendChild(opt);
     });
-    padHeader.appendChild(stylePicker);
+    styleSelect.onchange = function () {
+      currentPadStyle = styleSelect.value;
+      savePadStyle(styleSelect.value);
+      renderQuickPad();
+    };
+    stylePicker.appendChild(styleSelect);
+    pickersWrap.appendChild(stylePicker);
+    padHeader.appendChild(pickersWrap);
     quickPadEl.appendChild(padHeader);
 
     if (maxNum <= 10) {
@@ -2859,10 +3410,119 @@
     }
   }
 
+  function renderTvQStrip() {
+    if (!tvQStripEl) return;
+    tvQStripEl.innerHTML = "";
+    const inputs = getEditableInputs();
+    inputs.forEach((inp, idx) => {
+      const { qName } = getRowLabel(inp);
+      const valStr = inp.value !== "" ? inp.value : "";
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className =
+        "calc-tv-q-pill" +
+        (valStr !== "" ? " is-filled" : "") +
+        (idx === activeIndex ? " is-active" : "");
+      pill.textContent = valStr !== "" ? `${qName}:${valStr}` : qName;
+      pill.title = `Jump to ${qName}`;
+      pill.onclick = function () {
+        activeIndex = idx;
+        lastAddedEntry = null;
+        promptForCurrentRow(null, true);
+      };
+      tvQStripEl.appendChild(pill);
+    });
+  }
+
+  function updateTvDisplay(warningText) {
+    if (!tvScreenEl) return;
+
+    const data = getEvaluationData();
+    if (tvTotalValEl && tvTotalDenomEl) {
+      if (!data) {
+        tvTotalValEl.textContent = "0";
+        tvTotalDenomEl.textContent = "";
+      } else {
+        const parts = String(data.totalText || "").split("/");
+        tvTotalValEl.textContent = parts[0] ? parts[0].trim() : formatMark(data.computedObtained);
+        tvTotalDenomEl.textContent = parts[1] ? `/ ${parts[1].trim()}` : "";
+        if (tvFilledPillEl) {
+          tvFilledPillEl.textContent = `${data.filledCount} / ${data.editableCount} Qs`;
+        }
+        if (tvCoListEl) {
+          tvCoListEl.innerHTML = data.coList
+            .map((c) => `<span class="calc-tv-co-tag">${c.co}: ${formatMark(c.obtained)}/${formatMark(c.max)}</span>`)
+            .join("");
+        }
+      }
+    }
+
+    const inputs = getEditableInputs();
+    const curInp = inputs[activeIndex];
+    const curLabel = curInp ? getRowLabel(curInp) : { qName: "Q1", maxMarks: "", coName: "" };
+    const nextMeta = [curLabel.maxMarks ? `Max: ${curLabel.maxMarks}` : "", curLabel.coName || ""]
+      .filter(Boolean)
+      .join(" • ");
+
+    if (warningText) {
+      tvBadgeEl.className = "calc-tv-badge tone-warn";
+      tvBadgeEl.textContent = "⚠ CHECK MARKS";
+      tvMainMsgEl.className = "calc-tv-main-msg tone-warn tv-pop";
+      tvMainMsgEl.textContent = warningText;
+      tvSubMsgEl.textContent = `Current: ${curLabel.qName}${nextMeta ? " (" + nextMeta + ")" : ""}`;
+    } else if (lastAddedEntry && lastAddedEntry.customMain) {
+      tvBadgeEl.className = "calc-tv-badge " + (lastAddedEntry.tone === "warn" ? "tone-warn" : "tone-success");
+      tvBadgeEl.textContent = lastAddedEntry.customBadge || "✔ UPDATED";
+      tvMainMsgEl.className = "calc-tv-main-msg " + (lastAddedEntry.tone === "warn" ? "tone-warn" : "tone-success");
+      tvMainMsgEl.textContent = lastAddedEntry.customMain;
+      tvSubMsgEl.textContent = lastAddedEntry.customSub || `Ready: ${curLabel.qName}${nextMeta ? " (" + nextMeta + ")" : ""}`;
+    } else if (lastAddedEntry && lastAddedEntry.qName) {
+      const denomPart = lastAddedEntry.maxMarks ? ` / ${lastAddedEntry.maxMarks}` : "";
+      const coTag = lastAddedEntry.coName ? ` • ${lastAddedEntry.coName}` : "";
+      tvBadgeEl.className = "calc-tv-badge tone-success";
+      tvBadgeEl.textContent = `✔ ${lastAddedEntry.qName}${coTag} SAVED`;
+      tvMainMsgEl.className = "calc-tv-main-msg tone-success";
+      // Restart pop animation smoothly on every added question mark
+      void tvMainMsgEl.offsetWidth;
+      tvMainMsgEl.classList.add("tv-pop");
+      tvMainMsgEl.textContent = `${lastAddedEntry.qName} Marks: ${lastAddedEntry.val}${denomPart} Added`;
+
+      if (data && data.filledCount >= Math.min(12, data.editableCount) && lastAddedEntry.atEnd) {
+        tvSubMsgEl.textContent = "🎉 All rows filled! Tap Save Sheet or Summary.";
+      } else {
+        tvSubMsgEl.textContent = `Next → ${curLabel.qName}${nextMeta ? " (" + nextMeta + ")" : ""}`;
+      }
+    } else {
+      tvBadgeEl.className = "calc-tv-badge";
+      tvBadgeEl.textContent = "⌨ READY TO ENTER";
+      tvMainMsgEl.className = "calc-tv-main-msg";
+      tvMainMsgEl.textContent = `${curLabel.qName}${nextMeta ? " • " + nextMeta : ""}`;
+      tvSubMsgEl.textContent = `Tap marks below to fill ${curLabel.qName}`;
+    }
+
+    renderTvQStrip();
+  }
+
+  function updateCalcLcdTotal() {
+    if (lcdTotalEl) {
+      const data = getEvaluationData();
+      if (!data) {
+        lcdTotalEl.textContent = "Σ 0";
+      } else {
+        lcdTotalEl.textContent = `Σ ${data.totalText}`;
+      }
+    }
+    updateTvDisplay();
+  }
+
   function setStatus(text, tone) {
     if (!statusEl) return;
     statusEl.textContent = text;
     statusEl.className = "quick-status-text" + (tone ? " " + tone : "");
+    updateCalcLcdTotal();
+    if (tone === "warn") {
+      updateTvDisplay(text);
+    }
   }
 
   function promptForCurrentRow(prefix, shouldScroll) {
@@ -2889,7 +3549,7 @@
 
     const input = inputs[activeIndex];
     input.step = "any";
-    const { qName, maxMarks } = getRowLabel(input);
+    const { qName, maxMarks, coName } = getRowLabel(input);
     const maxNum = maxMarks !== "" ? Number(maxMarks) : Infinity;
 
     if (value < 0) {
@@ -2928,6 +3588,14 @@
       setTimeout(() => row.classList.remove("quick-saved-flash"), 400);
     }
 
+    lastAddedEntry = {
+      qName,
+      val: value,
+      maxMarks,
+      coName,
+      atEnd: activeIndex >= inputs.length - 1
+    };
+
     if (activeIndex < inputs.length - 1) {
       activeIndex++;
       promptForCurrentRow(`Added ${value} to ${qName}`, true);
@@ -2946,6 +3614,7 @@
 
   function resetAllMarksInBar() {
     halfToggleActive = false;
+    lastAddedEntry = null;
     if (typeof window.resetCOMarks === "function") {
       window.resetCOMarks();
     } else {
@@ -2967,12 +3636,61 @@
     const inputs = getEditableInputs();
     if (inputs.length === 0) {
       renderQuickPad();
+      updateTvDisplay();
       return;
     }
     if (activeIndex < 0 || activeIndex >= inputs.length) {
       activeIndex = 0;
     }
     promptForCurrentRow(null, false);
+  }
+
+  function applyViewMode(mode) {
+    if (mode !== "tv" && mode !== "table") {
+      mode = "tv";
+    }
+    currentViewMode = mode;
+    saveViewMode(mode);
+    if (shellEl) {
+      shellEl.setAttribute("data-view-mode", mode);
+    }
+    updateTvDisplay();
+  }
+
+  function applyKeypadPosition(pos) {
+    if (!KEYPAD_POSITIONS.some((p) => p.id === pos)) {
+      pos = "bottom";
+    }
+    currentKeypadPos = pos;
+    saveKeypadPos(pos);
+    if (!shellEl || !lcdWrapEl || !screenSlotEl || !barEl) return;
+
+    shellEl.setAttribute("data-keypad-pos", pos);
+    if (pos === "top") {
+      if (topRowEl && quickPadEl) {
+        barEl.appendChild(topRowEl);
+        barEl.appendChild(quickPadEl);
+      }
+      shellEl.appendChild(barEl);
+      shellEl.appendChild(lcdWrapEl);
+      shellEl.appendChild(screenSlotEl);
+    } else if (pos === "middle") {
+      if (topRowEl && quickPadEl) {
+        barEl.appendChild(topRowEl);
+        barEl.appendChild(quickPadEl);
+      }
+      shellEl.appendChild(lcdWrapEl);
+      shellEl.appendChild(barEl);
+      shellEl.appendChild(screenSlotEl);
+    } else {
+      if (topRowEl && quickPadEl) {
+        barEl.appendChild(quickPadEl);
+        barEl.appendChild(topRowEl);
+      }
+      shellEl.appendChild(lcdWrapEl);
+      shellEl.appendChild(screenSlotEl);
+      shellEl.appendChild(barEl);
+    }
   }
 
   function createQuickMarksBar() {
@@ -2984,12 +3702,54 @@
 
     injectStyles();
 
+    shellEl = document.createElement("div");
+    shellEl.id = "calcShellBox";
+    shellEl.className = "calc-shell-box";
+
+    lcdWrapEl = document.createElement("div");
+    lcdWrapEl.className = "calc-lcd-wrap";
+
+    const lcdHeader = document.createElement("div");
+    lcdHeader.className = "calc-lcd-header";
+
+    const lcdBrandRow = document.createElement("div");
+    lcdBrandRow.className = "calc-lcd-brand-row";
+
+    const lcdBrand = document.createElement("span");
+    lcdBrand.className = "calc-lcd-brand";
+    lcdBrand.textContent = "CO-MASTER • TABLE DISPLAY";
+
+    const lcdRight = document.createElement("div");
+    lcdRight.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
+
+    const tableToTvBtn = document.createElement("button");
+    tableToTvBtn.type = "button";
+    tableToTvBtn.id = "calcTableToTvBtn";
+    tableToTvBtn.className = "calc-view-toggle-btn";
+    tableToTvBtn.textContent = "📺 TV Screen";
+    tableToTvBtn.title = "Switch to Live TV Screen Display";
+    tableToTvBtn.onclick = function () {
+      applyViewMode("tv");
+    };
+
+    lcdTotalEl = document.createElement("span");
+    lcdTotalEl.id = "calcLcdTotalBadge";
+    lcdTotalEl.className = "calc-lcd-total";
+    lcdTotalEl.textContent = "Σ 0";
+
+    lcdRight.appendChild(tableToTvBtn);
+    lcdRight.appendChild(lcdTotalEl);
+
+    lcdBrandRow.appendChild(lcdBrand);
+    lcdBrandRow.appendChild(lcdRight);
+
     barEl = document.createElement("div");
     barEl.id = "quickMarksBar";
     barEl.className = "quick-marks-bar";
 
     const topRow = document.createElement("div");
     topRow.className = "quick-top-row";
+    topRowEl = topRow;
 
     const info = document.createElement("div");
     info.className = "quick-marks-info";
@@ -3000,10 +3760,13 @@
 
     hintEl = document.createElement("div");
     hintEl.className = "quick-hint-text";
-    hintEl.textContent = "Click any row in the table or use Back / Next / Clear / Reset anytime.";
+    hintEl.textContent = "Tap any row in table or use keypad controls (Top / Middle / Lower).";
 
     info.appendChild(statusEl);
     info.appendChild(hintEl);
+
+    lcdHeader.appendChild(lcdBrandRow);
+    lcdHeader.appendChild(info);
 
     const controls = document.createElement("div");
     controls.className = "quick-marks-controls";
@@ -3015,6 +3778,7 @@
     backBtn.onclick = function () {
       if (activeIndex > 0) {
         activeIndex--;
+        lastAddedEntry = null;
         promptForCurrentRow("Moved back", true);
       }
     };
@@ -3027,6 +3791,7 @@
       const inputs = getEditableInputs();
       if (activeIndex < inputs.length - 1) {
         activeIndex++;
+        lastAddedEntry = null;
         promptForCurrentRow("Moved next", true);
       }
     };
@@ -3039,8 +3804,15 @@
     clearBtn.onclick = function () {
       const inputs = getEditableInputs();
       if (inputs[activeIndex]) {
+        const { qName, maxMarks, coName } = getRowLabel(inputs[activeIndex]);
         inputs[activeIndex].value = "";
         inputs[activeIndex].dispatchEvent(new Event("input", { bubbles: true }));
+        lastAddedEntry = {
+          customBadge: "🧹 ROW CLEARED",
+          customMain: `${qName} Cleared`,
+          customSub: `Ready for ${qName}${maxMarks ? " (Max: " + maxMarks + (coName ? " • " + coName : "") + ")" : ""}`,
+          tone: "warn"
+        };
         promptForCurrentRow("Cleared", false);
       }
     };
@@ -3134,7 +3906,6 @@
       controls.appendChild(queueBtn);
     }
 
-    topRow.appendChild(info);
     topRow.appendChild(controls);
 
     quickPadEl = document.createElement("div");
@@ -3144,7 +3915,7 @@
     barEl.appendChild(topRow);
     barEl.appendChild(quickPadEl);
 
-    // Ensure table sits inside a self-contained scrollable container right below #quickMarksBar
+    // Ensure table sits inside the screen slot alongside the Live TV Screen
     if (table.parentElement && table.parentElement.style.overflowX === "auto") {
       scrollBoxEl = table.parentElement;
       scrollBoxEl.classList.add("quick-table-scroll");
@@ -3155,7 +3926,74 @@
       scrollBoxEl.appendChild(table);
     }
 
-    scrollBoxEl.parentNode.insertBefore(barEl, scrollBoxEl);
+    screenSlotEl = document.createElement("div");
+    screenSlotEl.className = "calc-screen-slot";
+
+    tvScreenEl = document.createElement("div");
+    tvScreenEl.id = "calcTvScreen";
+    tvScreenEl.className = "calc-tv-screen";
+    tvScreenEl.innerHTML = `
+      <div class="calc-tv-topbar">
+        <div class="calc-tv-brand">
+          <span class="calc-tv-live-dot"></span>
+          <span>CO-MASTER • TV DISPLAY</span>
+          <span id="calcTvRoomSlot"></span>
+        </div>
+        <button type="button" class="calc-view-toggle-btn" id="calcViewToggleBtn" title="Switch to Full Table View">📋 Table View</button>
+      </div>
+      <div class="calc-tv-grid">
+        <div class="calc-tv-main">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span class="calc-tv-badge" id="calcTvBadge">⌨ READY TO ENTER</span>
+            <div class="calc-tv-main-msg" id="calcTvMainMsg">Q1</div>
+            <div class="calc-tv-sub-msg" id="calcTvSubMsg">Tap marks below</div>
+          </div>
+          <div class="calc-tv-q-strip" id="calcTvQStrip"></div>
+        </div>
+        <div class="calc-tv-side">
+          <span class="calc-tv-side-label">TOTAL MARKS</span>
+          <div class="calc-tv-total-box">
+            <span class="calc-tv-total-val" id="calcTvTotalVal">0</span>
+            <span class="calc-tv-total-denom" id="calcTvTotalDenom"></span>
+          </div>
+          <span class="calc-tv-filled-pill" id="calcTvFilledPill">0 / 0 Qs</span>
+          <div class="calc-tv-co-mini" id="calcTvCoList"></div>
+        </div>
+      </div>
+    `;
+
+    tvBadgeEl = tvScreenEl.querySelector("#calcTvBadge");
+    tvMainMsgEl = tvScreenEl.querySelector("#calcTvMainMsg");
+    tvSubMsgEl = tvScreenEl.querySelector("#calcTvSubMsg");
+    tvQStripEl = tvScreenEl.querySelector("#calcTvQStrip");
+    tvTotalValEl = tvScreenEl.querySelector("#calcTvTotalVal");
+    tvTotalDenomEl = tvScreenEl.querySelector("#calcTvTotalDenom");
+    tvFilledPillEl = tvScreenEl.querySelector("#calcTvFilledPill");
+    tvCoListEl = tvScreenEl.querySelector("#calcTvCoList");
+    tvRoomChipSlot = tvScreenEl.querySelector("#calcTvRoomSlot");
+
+    tvScreenEl.querySelector("#calcViewToggleBtn").onclick = function () {
+      applyViewMode("table");
+    };
+
+    const hostParent = scrollBoxEl.parentNode;
+    const hostNext = scrollBoxEl.nextSibling;
+    lcdWrapEl.appendChild(lcdHeader);
+    screenSlotEl.appendChild(tvScreenEl);
+    screenSlotEl.appendChild(scrollBoxEl);
+    hostParent.insertBefore(shellEl, hostNext);
+    applyViewMode(currentViewMode);
+    applyKeypadPosition(currentKeypadPos);
+
+    tbody.addEventListener("input", function (e) {
+      if (e.isTrusted && e.target && e.target.matches('input[type="number"]')) {
+        const { qName, maxMarks, coName } = getRowLabel(e.target);
+        if (e.target.value !== "") {
+          lastAddedEntry = { qName, val: e.target.value, maxMarks, coName, atEnd: false };
+        }
+      }
+      setTimeout(updateCalcLcdTotal, 0);
+    });
 
     tbody.addEventListener("focusin", function (e) {
       if (e.target && e.target.matches('input[type="number"]')) {
@@ -3184,6 +4022,7 @@
             const inputs = getEditableInputs();
             if (inputs.length > 0 && inputs.every((inp) => inp.value === "")) {
               activeIndex = 0;
+              lastAddedEntry = null;
               promptForCurrentRow(null, true);
             }
           }, 50);
@@ -3406,14 +4245,15 @@
     if (remoteObj.token === currentToken || remoteObj.token === p2LiveIgnoredToken) return;
 
     const diffs = computeBpChanges(currentToken, remoteObj.token, sess.questions);
-    const parentTarget = barEl && barEl.parentNode ? barEl.parentNode : document.body;
+    const anchorEl = shellEl && shellEl.parentNode ? shellEl : barEl;
+    const parentTarget = anchorEl && anchorEl.parentNode ? anchorEl.parentNode : document.body;
     let alertBox = document.getElementById("bpPage2UpdateBanner");
     if (!alertBox) {
       alertBox = document.createElement("div");
       alertBox.id = "bpPage2UpdateBanner";
       alertBox.className = "bp-p2-alert";
-      if (barEl && barEl.parentNode) {
-        barEl.parentNode.insertBefore(alertBox, barEl);
+      if (anchorEl && anchorEl.parentNode) {
+        anchorEl.parentNode.insertBefore(alertBox, anchorEl);
       } else {
         parentTarget.insertBefore(alertBox, parentTarget.firstChild);
       }
@@ -3453,6 +4293,8 @@
       } catch (e) {}
       const chip = document.getElementById("bpP2RoomChip");
       if (chip) chip.remove();
+      const tvChip = document.getElementById("bpP2RoomChipTv");
+      if (tvChip) tvChip.remove();
       alertBox.remove();
     };
   }
@@ -3461,14 +4303,21 @@
     const sess = readP2ViewerSession();
     if (!sess) return; // General users & Host never subscribe or see alerts here
 
-    // Show subtle indicator chip inside #quickMarksBar info area
-    if (barEl && !document.getElementById("bpP2RoomChip")) {
+    // Show subtle indicator chip inside calculator LCD header info area
+    const chipHost = shellEl || barEl;
+    if (chipHost && !document.getElementById("bpP2RoomChip")) {
       const chip = document.createElement("div");
       chip.id = "bpP2RoomChip";
       chip.className = "bp-p2-room-chip";
       chip.textContent = `🔵 Live Shared Room: ${sess.roomId} • Watching for Host changes`;
-      const infoBox = barEl.querySelector(".quick-marks-info");
+      const infoBox = chipHost.querySelector(".quick-marks-info");
       if (infoBox) infoBox.appendChild(chip);
+      if (tvRoomChipSlot && !document.getElementById("bpP2RoomChipTv")) {
+        const tvChip = chip.cloneNode(true);
+        tvChip.id = "bpP2RoomChipTv";
+        tvChip.style.margin = "0";
+        tvRoomChipSlot.appendChild(tvChip);
+      }
     }
 
     const url = `${LIVE_RTDB_URL}/blueprints/${encodeURIComponent(sess.roomId)}.json`;
