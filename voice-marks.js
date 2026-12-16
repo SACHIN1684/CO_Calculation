@@ -651,18 +651,18 @@
       .quick-marks-bar button.quick-num-btn {
         position: relative;
         margin: 0 !important;
-        min-width: 58px;
-        padding: 12px 16px !important;
-        font-size: 18px !important;
+        min-width: 72px;
+        padding: 15px 20px !important;
+        font-size: 21px !important;
         font-weight: 800 !important;
-        border-radius: 11px !important;
+        border-radius: 13px !important;
         border: 2px solid #cbd5e1 !important;
         background: #ffffff !important;
         color: #0f172a !important;
         cursor: pointer;
         transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
         transform: none !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.09);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -694,10 +694,11 @@
 
       /* Circle Coin style */
       .quick-marks-bar button.quick-num-btn.style-coin {
-        width: 58px !important;
-        min-width: 58px !important;
-        height: 58px !important;
+        width: 68px !important;
+        min-width: 68px !important;
+        height: 68px !important;
         padding: 0 !important;
+        font-size: 20px !important;
         border-radius: 50% !important;
         background: radial-gradient(circle at 32% 28%, #fef08a 0%, #facc15 58%, #eab308 100%) !important;
         border: 2.5px solid #ca8a04 !important;
@@ -727,17 +728,17 @@
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
-        min-width: 74px;
-        width: 74px;
-        height: 62px;
+        min-width: 88px;
+        width: 88px;
+        height: 74px;
         border-radius: 0 !important;
         overflow: visible;
       }
       html .quick-marks-bar button.quick-num-btn.style-star,
       html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
-        min-width: 64px;
-        width: 64px;
-        height: 64px;
+        min-width: 78px;
+        width: 78px;
+        height: 78px;
       }
       .quick-shape-svg {
         width: 100%;
@@ -760,7 +761,7 @@
         left: 55%;
         top: 63%;
         transform: translate(-50%, -50%);
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 900;
         color: #0f172a;
         line-height: 1;
@@ -770,11 +771,11 @@
       .quick-marks-bar button.quick-num-btn.style-star .quick-shape-val {
         left: 50%;
         top: 54%;
-        font-size: 16px;
+        font-size: 18px;
       }
       .quick-marks-bar button.quick-num-btn.is-half .quick-shape-val {
         color: #be123c;
-        font-size: 14.5px;
+        font-size: 16px;
       }
       .quick-marks-bar button.quick-num-btn.style-duck.is-selected .quick-shape-svg,
       .quick-marks-bar button.quick-num-btn.style-star.is-selected .quick-shape-svg {
@@ -1030,52 +1031,57 @@
           box-sizing: border-box !important;
         }
         .quick-pad-row {
-          gap: 6px;
-          padding: 6px 0 2px;
+          gap: 9px;
+          padding: 8px 0 4px;
         }
         .calc-shell-box[data-keypad-pos="bottom"] .quick-pad-row {
-          padding: 0 0 8px;
+          padding: 2px 0 10px;
         }
         .quick-pad-label {
-          font-size: 13px;
+          font-size: 13.5px;
         }
         .quick-marks-bar button.quick-style-chip {
           padding: 3px 8px !important;
           font-size: 11px !important;
         }
+        .quick-marks-bar button.quick-half-toggle {
+          padding: 13px 16px !important;
+          font-size: 17px !important;
+        }
         .quick-marks-bar button.quick-num-btn.style-box {
-          flex: 1 0 44px;
-          max-width: 64px;
-          min-width: 42px;
-          padding: 9px 6px !important;
-          font-size: 16px !important;
+          flex: 1 0 64px;
+          max-width: 96px;
+          min-width: 60px;
+          padding: 14px 12px !important;
+          font-size: 20px !important;
+          border-radius: 13px !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-duck,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-duck {
-          width: 56px;
-          min-width: 56px;
-          height: 48px;
+          width: 74px;
+          min-width: 74px;
+          height: 64px;
           padding: 0 !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-coin,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-coin {
-          width: 44px !important;
-          min-width: 44px !important;
-          height: 44px !important;
-          font-size: 14.5px !important;
+          width: 62px !important;
+          min-width: 62px !important;
+          height: 62px !important;
+          font-size: 19px !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-star,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
-          width: 52px;
-          min-width: 52px;
-          height: 52px;
+          width: 68px;
+          min-width: 68px;
+          height: 68px;
           padding: 0 !important;
         }
         .quick-shape-val {
-          font-size: 13px;
+          font-size: 16px;
         }
         .quick-marks-bar button.quick-num-btn.is-half .quick-shape-val {
-          font-size: 11.5px;
+          font-size: 14px;
         }
         .quick-table-scroll {
           max-height: 205px;
