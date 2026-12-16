@@ -700,6 +700,201 @@
         background: #4c1d95 !important;
         color: #ede9fe !important;
       }
+      .quick-packet-select {
+        width: auto !important;
+        min-width: 118px;
+        margin: 0 !important;
+        padding: 8px 10px !important;
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        border-radius: 8px !important;
+        border: 1.5px solid #a5b4fc !important;
+        background: #eef2ff !important;
+        color: #312e81 !important;
+        cursor: pointer;
+      }
+      html[data-theme="dark"] .quick-packet-select {
+        background: #1e1b4b !important;
+        color: #e0e7ff !important;
+        border-color: #6366f1 !important;
+      }
+      .bq-filter-bar {
+        padding: 10px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      html[data-theme="dark"] .bq-filter-bar {
+        background: #0f172a;
+        border-bottom-color: #334155;
+      }
+      .bq-filter-select {
+        width: auto !important;
+        min-width: 170px;
+        margin: 0 !important;
+        padding: 7px 10px !important;
+        border-radius: 8px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      html[data-theme="dark"] .bq-filter-select {
+        background: #1e293b !important;
+        color: #f8fafc !important;
+        border-color: #475569 !important;
+      }
+      .bq-packet-badge {
+        background: #4f46e5;
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 999px;
+      }
+      .bq-sync-toggle-btn {
+        margin: 0 !important;
+        min-width: auto !important;
+        padding: 7px 12px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        border-radius: 8px !important;
+        border: 1.5px solid #0284c7 !important;
+        background: #e0f2fe !important;
+        color: #0369a1 !important;
+        cursor: pointer;
+        transform: none !important;
+      }
+      html[data-theme="dark"] .bq-sync-toggle-btn {
+        background: #0c4a6e !important;
+        color: #bae6fd !important;
+        border-color: #38bdf8 !important;
+      }
+      .bq-transfer-panel {
+        display: none;
+        padding: 12px 16px;
+        background: #f0f9ff;
+        border-bottom: 1px solid #bae6fd;
+        gap: 12px;
+        flex-direction: column;
+      }
+      .bq-transfer-panel.open {
+        display: flex;
+      }
+      html[data-theme="dark"] .bq-transfer-panel {
+        background: #0f172a;
+        border-bottom-color: #1e3a8a;
+      }
+      .bq-transfer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 10px;
+      }
+      .bq-transfer-box {
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      html[data-theme="dark"] .bq-transfer-box {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .bq-transfer-box h4 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      html[data-theme="dark"] .bq-transfer-box h4 {
+        color: #f8fafc;
+      }
+      .bq-sync-code-pill {
+        font-family: monospace;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        background: #0f172a;
+        color: #fde047;
+        padding: 5px 12px;
+        border-radius: 9px;
+        text-align: center;
+      }
+      .bq-sync-qr {
+        background: #ffffff;
+        padding: 6px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        width: 112px;
+        height: 112px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .bq-sync-qr svg {
+        width: 100%;
+        height: 100%;
+      }
+      .bq-transfer-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .bq-code-input {
+        flex: 1;
+        min-width: 110px;
+        padding: 7px 9px !important;
+        margin: 0 !important;
+        border-radius: 8px;
+        border: 1.5px solid #94a3b8;
+        font-family: monospace;
+        font-size: 13.5px !important;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .bq-tr-btn {
+        margin: 0 !important;
+        min-width: auto !important;
+        padding: 7px 11px !important;
+        border-radius: 8px !important;
+        border: none !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+        transform: none !important;
+        background: #0284c7 !important;
+        color: #ffffff !important;
+      }
+      .bq-tr-btn.sec {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+      .bq-tr-btn.grn {
+        background: #16a34a !important;
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .bq-tr-btn.sec {
+        background: #334155 !important;
+        color: #f8fafc !important;
+      }
+      .bq-sync-msg {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #0369a1;
+      }
+      html[data-theme="dark"] .bq-sync-msg {
+        color: #7dd3fc;
+      }
 
       /* Blind Sheet Queue & UID Matching Modal */
       .bq-backdrop {
@@ -1415,13 +1610,42 @@
     }
   }
 
-  const QUEUE_KEY =
-    "comaster_blind_queue_" +
-    (typeof PAGE_ID !== "undefined"
+  const QUEUE_PAGE_KEY =
+    typeof PAGE_ID !== "undefined"
       ? String(PAGE_ID)
-      : (new URLSearchParams(window.location.search).get("pageId") || location.pathname.split("/").pop()));
+      : (new URLSearchParams(window.location.search).get("pageId") || location.pathname.split("/").pop());
+  const QUEUE_KEY = "comaster_blind_queue_" + QUEUE_PAGE_KEY;
+  const PACKET_KEY = "comaster_active_packet_" + QUEUE_PAGE_KEY;
+  const MAX_PACKETS = 25;
   let queueBtn = null;
+  let packetSelectEl = null;
   let queueModalEl = null;
+  let modalPacketFilter = "all";
+
+  function getActivePacket() {
+    try {
+      const saved = parseInt(localStorage.getItem(PACKET_KEY) || "1", 10);
+      if (Number.isFinite(saved) && saved >= 1 && saved <= MAX_PACKETS) return saved;
+    } catch (e) {}
+    return 1;
+  }
+
+  function setActivePacket(num) {
+    const p = Math.min(MAX_PACKETS, Math.max(1, parseInt(num, 10) || 1));
+    try {
+      localStorage.setItem(PACKET_KEY, String(p));
+    } catch (e) {}
+    refreshPacketAndQueueUI();
+  }
+
+  function getNextSheetNumForPacket(packetNo, queue) {
+    const list = Array.isArray(queue) ? queue : loadBlindQueue();
+    return (
+      list
+        .filter((item) => (Number(item.packetNo) || 1) === Number(packetNo))
+        .reduce((m, item) => Math.max(m, Number(item.sheetNo) || 0), 0) + 1
+    );
+  }
 
   function loadBlindQueue() {
     try {
@@ -1432,17 +1656,215 @@
     }
   }
 
+  const SYNC_CODE_KEY = "comaster_sync_code_" + QUEUE_PAGE_KEY;
+  const AUTO_SYNC_KEY = "comaster_auto_sync_" + QUEUE_PAGE_KEY;
+  let transferDrawerOpen = false;
+  let syncStatusMessage = "";
+
+  function getOrCreateSyncCode(forceNew) {
+    try {
+      if (!forceNew) {
+        const saved = localStorage.getItem(SYNC_CODE_KEY);
+        if (saved && /^CM-[A-Z0-9]{4,8}$/.test(saved)) return saved;
+      }
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "CM-";
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      localStorage.setItem(SYNC_CODE_KEY, code);
+      return code;
+    } catch (e) {
+      return "CM-4829";
+    }
+  }
+
+  function isAutoSyncEnabled() {
+    try {
+      return localStorage.getItem(AUTO_SYNC_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readBlueprintSnapshotForTransfer() {
+    const pid = QUEUE_PAGE_KEY;
+    try {
+      if (pid === "page1" || pid === "page2") {
+        return { storageMode: "bundle", bundle: JSON.parse(localStorage.getItem(pid) || "null") };
+      }
+      return {
+        storageMode: "split",
+        selectedCOs: JSON.parse(localStorage.getItem(`selectedCOs_${pid}`) || "null"),
+        questionMarks: JSON.parse(localStorage.getItem(`questionMarks_${pid}`) || "null"),
+        coWeights: JSON.parse(localStorage.getItem(`coWeights_${pid}`) || "null"),
+        usedCOs: JSON.parse(localStorage.getItem("usedCOs") || "null")
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function buildFullBackupObject() {
+    return {
+      version: 1,
+      pageId: QUEUE_PAGE_KEY,
+      activePacket: getActivePacket(),
+      queue: loadBlindQueue(),
+      blueprint: readBlueprintSnapshotForTransfer(),
+      updatedAt: Date.now()
+    };
+  }
+
+  function applyTransferData(payload) {
+    if (!payload || !Array.isArray(payload.queue)) return false;
+    const pid = QUEUE_PAGE_KEY;
+
+    // Restore blueprint too if provided so brand-new PCs work immediately
+    if (payload.blueprint) {
+      try {
+        if (payload.blueprint.storageMode === "bundle" && payload.blueprint.bundle) {
+          localStorage.setItem(pid, JSON.stringify(payload.blueprint.bundle));
+        } else if (payload.blueprint.storageMode === "split") {
+          if (payload.blueprint.selectedCOs) localStorage.setItem(`selectedCOs_${pid}`, JSON.stringify(payload.blueprint.selectedCOs));
+          if (payload.blueprint.questionMarks) localStorage.setItem(`questionMarks_${pid}`, JSON.stringify(payload.blueprint.questionMarks));
+          if (payload.blueprint.coWeights) localStorage.setItem(`coWeights_${pid}`, JSON.stringify(payload.blueprint.coWeights));
+          if (payload.blueprint.usedCOs) localStorage.setItem("usedCOs", JSON.stringify(payload.blueprint.usedCOs));
+        }
+      } catch (e) {}
+    }
+
+    if (payload.activePacket) {
+      setActivePacket(payload.activePacket);
+    }
+    try {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(payload.queue));
+    } catch (e) {}
+    refreshPacketAndQueueUI(payload.queue);
+    return true;
+  }
+
+  let autoTransferTimer = null;
+  function scheduleAutoTransferPush() {
+    if (!isAutoSyncEnabled()) return;
+    clearTimeout(autoTransferTimer);
+    autoTransferTimer = setTimeout(function () {
+      pushTransferToCloud(getOrCreateSyncCode(false), true);
+    }, 500);
+  }
+
+  function pushTransferToCloud(code, silent) {
+    const cleanCode = String(code || getOrCreateSyncCode(false)).trim().toUpperCase();
+    const payload = buildFullBackupObject();
+    return fetch(`${LIVE_RTDB_URL}/transfers/${encodeURIComponent(cleanCode)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!silent) {
+          syncStatusMessage = `☁️ Saved ${payload.queue.length} sheet(s) to Code ${cleanCode}!`;
+          renderBlindQueueModal();
+        }
+        return true;
+      })
+      .catch(() => {
+        if (!silent) {
+          syncStatusMessage = "⚠️ Could not reach cloud sync. Try Download Backup (.json) instead.";
+          renderBlindQueueModal();
+        }
+        return false;
+      });
+  }
+
+  function pullTransferFromCloud(codeInput, reloadPageAfter) {
+    const cleanCode = String(codeInput || "").trim().toUpperCase();
+    if (!cleanCode) return Promise.resolve(false);
+    return fetch(`${LIVE_RTDB_URL}/transfers/${encodeURIComponent(cleanCode)}.json?t=${Date.now()}`, {
+      cache: "no-store"
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.queue)) {
+          syncStatusMessage = `❌ No data found for Sync Code "${cleanCode}".`;
+          if (queueModalEl && queueModalEl.classList.contains("open")) renderBlindQueueModal();
+          return false;
+        }
+        const hadBlueprintBefore =
+          QUEUE_PAGE_KEY === "page1" || QUEUE_PAGE_KEY === "page2"
+            ? Boolean(localStorage.getItem(QUEUE_PAGE_KEY))
+            : Boolean(localStorage.getItem(`selectedCOs_${QUEUE_PAGE_KEY}`));
+        applyTransferData(data);
+        try {
+          localStorage.setItem(SYNC_CODE_KEY, cleanCode);
+        } catch (e) {}
+        syncStatusMessage = `✔ Loaded ${data.queue.length} sheet(s) from ${cleanCode}!`;
+        if (reloadPageAfter && !hadBlueprintBefore) {
+          window.location.reload();
+          return true;
+        }
+        if (queueModalEl && queueModalEl.classList.contains("open")) {
+          renderBlindQueueModal();
+        }
+        setStatus(`☁️ Synced ${data.queue.length} sheet(s) from ${cleanCode}!`, "success");
+        return true;
+      })
+      .catch(() => {
+        syncStatusMessage = "⚠️ Network error loading Sync Code.";
+        if (queueModalEl && queueModalEl.classList.contains("open")) renderBlindQueueModal();
+        return false;
+      });
+  }
+
+  function checkUrlSyncParamOnStartup() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const syncCode = (params.get("sync") || "").trim().toUpperCase();
+      if (!syncCode) return;
+      params.delete("sync");
+      const qs = params.toString();
+      const cleanUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", cleanUrl);
+      }
+      pullTransferFromCloud(syncCode, true);
+    } catch (e) {}
+  }
+
   function saveBlindQueue(list) {
     try {
       localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
     } catch (e) {}
-    updateQueueButtonLabel(list.length);
+    refreshPacketAndQueueUI(list);
+    scheduleAutoTransferPush();
+  }
+
+  function refreshPacketAndQueueUI(listOverride) {
+    const list = Array.isArray(listOverride) ? listOverride : loadBlindQueue();
+    const activeP = getActivePacket();
+    const counts = {};
+    list.forEach((item) => {
+      const pNo = Number(item.packetNo) || 1;
+      counts[pNo] = (counts[pNo] || 0) + 1;
+    });
+    const activeCount = counts[activeP] || 0;
+
+    if (packetSelectEl) {
+      Array.from(packetSelectEl.options).forEach((opt) => {
+        const pNum = Number(opt.value);
+        const c = counts[pNum] || 0;
+        opt.textContent = c > 0 ? `📦 Packet ${pNum} (${c})` : `📦 Packet ${pNum}`;
+      });
+      packetSelectEl.value = String(activeP);
+    }
+    if (queueBtn) {
+      queueBtn.innerHTML = `📑 P${activeP}: ${activeCount} • All (${list.length})`;
+    }
   }
 
   function updateQueueButtonLabel(countOverride) {
-    if (!queueBtn) return;
-    const count = typeof countOverride === "number" ? countOverride : loadBlindQueue().length;
-    queueBtn.innerHTML = `📑 Queue (${count})`;
+    refreshPacketAndQueueUI(typeof countOverride === "number" ? undefined : undefined);
   }
 
   function captureCurrentSheetToQueue() {
@@ -1483,10 +1905,12 @@
     });
 
     const queue = loadBlindQueue();
-    const maxNo = queue.reduce((m, item) => Math.max(m, Number(item.sheetNo) || 0), 0);
+    const packetNo = getActivePacket();
+    const nextSheetNo = getNextSheetNumForPacket(packetNo, queue);
     const entry = {
       id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      sheetNo: maxNo + 1,
+      packetNo,
+      sheetNo: nextSheetNo,
       uid: "",
       totalText: data.totalText,
       obtained: obt,
@@ -1502,6 +1926,9 @@
   }
 
   function loadQueueEntryIntoTable(entry) {
+    if (entry.packetNo) {
+      setActivePacket(entry.packetNo);
+    }
     const inputs = getEditableInputs();
     const map = {};
     (entry.qRows || []).forEach((r) => {
@@ -1518,25 +1945,43 @@
       inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
     }
     activeIndex = 0;
-    promptForCurrentRow(`Loaded Sheet #${entry.sheetNo}`, true);
+    promptForCurrentRow(`Loaded Packet ${entry.packetNo || 1} Sheet #${entry.sheetNo}`, true);
   }
 
   function buildQueueCsvAndTsv(queue) {
     const qNames = [];
     const coNames = ["CO1", "CO2", "CO3", "CO4", "CO5"];
-    const firstRows = queue[0] && queue[0].qRows ? queue[0].qRows : [];
-    firstRows.forEach((r) => {
-      if (!qNames.includes(r.q)) qNames.push(r.q);
+    queue.forEach((entry) => {
+      (entry.qRows || []).forEach((r) => {
+        if (!qNames.includes(r.q)) qNames.push(r.q);
+      });
     });
     const usedCOs = coNames.filter((co) => queue.some((item) => item.coSummary && item.coSummary[co]));
-    const headers = ["Sheet #", "UID / Roll No", "Obtained", "Max Marks", "Percentage (%)", ...usedCOs, ...qNames];
+    const headers = [
+      "Packet No",
+      "Sheet #",
+      "UID / Roll No",
+      "Obtained",
+      "Max Marks",
+      "Percentage (%)",
+      ...usedCOs,
+      ...qNames
+    ];
 
-    const rows = queue.map((item) => {
+    const sorted = [...queue].sort((a, b) => {
+      const pa = Number(a.packetNo) || 1;
+      const pb = Number(b.packetNo) || 1;
+      if (pa !== pb) return pa - pb;
+      return (Number(a.sheetNo) || 0) - (Number(b.sheetNo) || 0);
+    });
+
+    const rows = sorted.map((item) => {
       const qMap = {};
       (item.qRows || []).forEach((r) => {
         qMap[r.q] = r.val === "" ? "" : r.val;
       });
       return [
+        `Packet ${Number(item.packetNo) || 1}`,
         `Sheet #${item.sheetNo}`,
         item.uid || "",
         item.obtained,
@@ -1567,14 +2012,32 @@
       document.body.appendChild(queueModalEl);
     }
 
-    const queue = loadBlindQueue();
-    const matchedCount = queue.filter((q) => (q.uid || "").trim() !== "").length;
+    const fullQueue = loadBlindQueue();
+    const packetCounts = {};
+    fullQueue.forEach((item) => {
+      const pNo = Number(item.packetNo) || 1;
+      packetCounts[pNo] = (packetCounts[pNo] || 0) + 1;
+    });
+
+    const filteredQueue =
+      modalPacketFilter === "all"
+        ? fullQueue
+        : fullQueue.filter((item) => String(Number(item.packetNo) || 1) === String(modalPacketFilter));
+
+    const matchedCount = filteredQueue.filter((q) => (q.uid || "").trim() !== "").length;
+
+    let filterOptsHtml = `<option value="all" ${modalPacketFilter === "all" ? "selected" : ""}>All Packets (${fullQueue.length})</option>`;
+    for (let p = 1; p <= MAX_PACKETS; p++) {
+      const c = packetCounts[p] || 0;
+      filterOptsHtml += `<option value="${p}" ${String(modalPacketFilter) === String(p) ? "selected" : ""}>Packet ${p} (${c} sheets)</option>`;
+    }
 
     const itemsHtml =
-      queue.length === 0
-        ? '<div class="bq-empty">No sheets saved in queue yet.<br/>Check a paper, then tap <b>📑 Save Sheet &amp; Next</b> (or <b>💾 Save Sheet</b>) to queue it here before unsealing UIDs!</div>'
-        : queue
-            .map((item, idx) => {
+      filteredQueue.length === 0
+        ? '<div class="bq-empty">No sheets saved for this selection yet.<br/>Select a Packet (1–25), check a paper, and tap <b>📑 Save &amp; Next</b> (or <b>💾 Save Sheet</b>).</div>'
+        : filteredQueue
+            .map((item) => {
+              const pNo = Number(item.packetNo) || 1;
               const coLine = Object.keys(item.coSummary || {})
                 .map((co) => `${co}: ${item.coSummary[co].obtained}/${item.coSummary[co].max}`)
                 .join("  |  ");
@@ -1584,33 +2047,80 @@
                 <div class="bq-item" data-qid="${item.id}">
                   <div class="bq-item-info">
                     <div class="bq-item-top">
+                      <span class="bq-packet-badge">Packet ${pNo}</span>
                       <span class="bq-sheet-badge">Sheet #${item.sheetNo}</span>
                       <span class="bq-score-text">${item.totalText} (${item.pct}%)</span>
                     </div>
                     <div class="bq-co-line">${coLine || "No CO breakdown"}</div>
                   </div>
                   <div class="bq-item-right">
-                    <input type="text" class="bq-uid-input ${isMatched ? "matched" : ""}" data-uid-idx="${idx}" value="${uidVal}" placeholder="Enter UID / Roll No..." />
-                    <button type="button" class="bq-mini-btn bq-mini-load" data-load-idx="${idx}" title="Load into table">✏️ Load</button>
-                    <button type="button" class="bq-mini-btn bq-mini-del" data-del-idx="${idx}" title="Remove sheet">🗑️</button>
+                    <input type="text" class="bq-uid-input ${isMatched ? "matched" : ""}" data-uid-id="${item.id}" value="${uidVal}" placeholder="Enter UID / Roll No..." />
+                    <button type="button" class="bq-mini-btn bq-mini-load" data-load-id="${item.id}" title="Load into table">✏️ Load</button>
+                    <button type="button" class="bq-mini-btn bq-mini-del" data-del-id="${item.id}" title="Remove sheet">🗑️</button>
                   </div>
                 </div>
               `;
             })
             .join("");
 
+    const syncCode = getOrCreateSyncCode(false);
+    const autoSyncChecked = isAutoSyncEnabled() ? "checked" : "";
+    const syncBaseUrl =
+      window.location.protocol === "http:" || window.location.protocol === "https:"
+        ? `${window.location.origin}${window.location.pathname}`
+        : `https://co-calc.onrender.com/${window.location.pathname.split("/").pop() || "EST_CO_Calc.html"}`;
+    const syncShareUrl = `${syncBaseUrl}?sync=${encodeURIComponent(syncCode)}`;
+
     queueModalEl.innerHTML = `
       <div class="bq-card">
         <div class="bq-head">
           <div>
-            <h3>📑 Blind Checked Sheets (${queue.length})</h3>
-            <div class="bq-head-sub" id="bqMatchedStats">${matchedCount} of ${queue.length} UIDs matched • Saved locally on this device</div>
+            <h3>📑 Blind Checked Sheets (${filteredQueue.length})</h3>
+            <div class="bq-head-sub" id="bqMatchedStats">${matchedCount} of ${filteredQueue.length} UIDs matched • Stored on this device</div>
           </div>
           <button type="button" class="bq-close-btn" id="bqCloseBtn">✕</button>
         </div>
+        <div class="bq-filter-bar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:700;">Packet:</span>
+            <select class="bq-filter-select" id="bqPacketFilterSelect">${filterOptsHtml}</select>
+          </div>
+          <button type="button" class="bq-sync-toggle-btn" id="bqToggleTransferBtn">☁️ Move PC / Backup</button>
+        </div>
+        <div class="bq-transfer-panel ${transferDrawerOpen ? "open" : ""}" id="bqTransferPanel">
+          <div class="bq-transfer-grid">
+            <div class="bq-transfer-box">
+              <h4>📤 Send to Another PC / Phone (No Login)</h4>
+              <div class="bq-sync-code-pill" id="bqSyncCodePill">${syncCode}</div>
+              <div class="bq-sync-qr" id="bqSyncQrBox"></div>
+              <div class="bq-transfer-row">
+                <button type="button" class="bq-tr-btn" id="bqUploadSyncBtn">☁️ Save to Code</button>
+                <button type="button" class="bq-tr-btn sec" id="bqCopySyncLinkBtn">🔗 Copy Link</button>
+                <button type="button" class="bq-tr-btn sec" id="bqNewCodeBtn">🔄 New</button>
+              </div>
+              <label style="font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="bqAutoSyncChk" ${autoSyncChecked} style="width:auto;margin:0;" />
+                Auto-sync updates to ${syncCode}
+              </label>
+            </div>
+            <div class="bq-transfer-box">
+              <h4>📥 Load on New PC / Offline Backup</h4>
+              <div class="bq-transfer-row">
+                <input type="text" class="bq-code-input" id="bqPullCodeInput" placeholder="Enter Code (e.g. CM-4829)" />
+                <button type="button" class="bq-tr-btn grn" id="bqPullCodeBtn">Load</button>
+              </div>
+              <div class="bq-transfer-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed #cbd5e1;">
+                <button type="button" class="bq-tr-btn sec" id="bqDownloadJsonBtn">💾 Backup (.json)</button>
+                <button type="button" class="bq-tr-btn sec" id="bqRestoreJsonBtn">📂 Restore (.json)</button>
+                <input type="file" id="bqRestoreFileInput" accept=".json,application/json" style="display:none;" />
+              </div>
+              ${syncStatusMessage ? `<div class="bq-sync-msg" id="bqSyncStatusMsg">${syncStatusMessage}</div>` : `<div class="bq-sync-msg" id="bqSyncStatusMsg">No password needed • Works on any PC or phone</div>`}
+            </div>
+          </div>
+        </div>
         <div class="bq-list">${itemsHtml}</div>
         <div class="bq-foot">
-          <button type="button" class="bq-foot-btn bq-clear-btn" id="bqClearAllBtn">🗑️ Clear All</button>
+          <button type="button" class="bq-foot-btn bq-clear-btn" id="bqClearAllBtn">🗑️ Clear ${modalPacketFilter === "all" ? "All" : "Packet " + modalPacketFilter}</button>
           <div class="bq-foot-actions">
             <button type="button" class="bq-foot-btn bq-copy-btn" id="bqCopyTsvBtn">📋 Copy for Excel</button>
             <button type="button" class="bq-foot-btn bq-csv-btn" id="bqDownloadCsvBtn">📥 Download CSV</button>
@@ -1619,39 +2129,147 @@
       </div>
     `;
 
+    const qrBox = document.getElementById("bqSyncQrBox");
+    if (qrBox && typeof window.__coMasterQr === "function") {
+      try {
+        const qr = window.__coMasterQr(0, "M");
+        qr.addData(syncShareUrl);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+      } catch (e) {}
+    } else if (qrBox) {
+      qrBox.textContent = syncCode;
+    }
+
+    document.getElementById("bqToggleTransferBtn").onclick = function () {
+      transferDrawerOpen = !transferDrawerOpen;
+      const panel = document.getElementById("bqTransferPanel");
+      if (panel) panel.classList.toggle("open", transferDrawerOpen);
+    };
+
+    document.getElementById("bqUploadSyncBtn").onclick = function () {
+      const btn = document.getElementById("bqUploadSyncBtn");
+      btn.textContent = "Saving...";
+      pushTransferToCloud(syncCode, false);
+    };
+
+    document.getElementById("bqCopySyncLinkBtn").onclick = function () {
+      const btn = document.getElementById("bqCopySyncLinkBtn");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(syncShareUrl).then(() => {
+          btn.textContent = "✔ Copied!";
+          setTimeout(() => { btn.textContent = "🔗 Copy Link"; }, 1600);
+        }).catch(() => {});
+      }
+    };
+
+    document.getElementById("bqNewCodeBtn").onclick = function () {
+      getOrCreateSyncCode(true);
+      syncStatusMessage = "Generated new Transfer Code — click Save to Code to upload.";
+      renderBlindQueueModal();
+    };
+
+    document.getElementById("bqAutoSyncChk").onchange = function (e) {
+      try {
+        if (e.target.checked) {
+          localStorage.setItem(AUTO_SYNC_KEY, "1");
+          pushTransferToCloud(syncCode, false);
+        } else {
+          localStorage.removeItem(AUTO_SYNC_KEY);
+          syncStatusMessage = "Auto-sync paused.";
+        }
+      } catch (err) {}
+    };
+
+    document.getElementById("bqPullCodeBtn").onclick = function () {
+      const codeVal = document.getElementById("bqPullCodeInput").value;
+      pullTransferFromCloud(codeVal, false);
+    };
+
+    document.getElementById("bqDownloadJsonBtn").onclick = function () {
+      const obj = buildFullBackupObject();
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `CO-MASTER_Backup_${QUEUE_PAGE_KEY}_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      syncStatusMessage = `💾 Saved backup file (${obj.queue.length} sheet(s)).`;
+      const msgEl = document.getElementById("bqSyncStatusMsg");
+      if (msgEl) msgEl.textContent = syncStatusMessage;
+    };
+
+    const fileInput = document.getElementById("bqRestoreFileInput");
+    document.getElementById("bqRestoreJsonBtn").onclick = () => fileInput.click();
+    fileInput.onchange = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (applyTransferData(parsed)) {
+            syncStatusMessage = `✔ Restored ${parsed.queue.length} sheet(s) from backup file!`;
+            renderBlindQueueModal();
+          } else {
+            syncStatusMessage = "❌ Invalid backup JSON file.";
+            const msgEl = document.getElementById("bqSyncStatusMsg");
+            if (msgEl) msgEl.textContent = syncStatusMessage;
+          }
+        } catch (err) {
+          syncStatusMessage = "❌ Could not parse backup JSON file.";
+          const msgEl = document.getElementById("bqSyncStatusMsg");
+          if (msgEl) msgEl.textContent = syncStatusMessage;
+        }
+      };
+      reader.readAsText(file);
+    };
+
     document.getElementById("bqCloseBtn").onclick = () => queueModalEl.classList.remove("open");
 
-    queueModalEl.querySelectorAll(".bq-uid-input").forEach((inp) => {
+    const filterSel = document.getElementById("bqPacketFilterSelect");
+    filterSel.onchange = function () {
+      modalPacketFilter = filterSel.value;
+      renderBlindQueueModal();
+    };
+
+    const uidInputs = Array.from(queueModalEl.querySelectorAll(".bq-uid-input"));
+    uidInputs.forEach((inp, visIdx) => {
       inp.addEventListener("input", function () {
-        const idx = Number(inp.getAttribute("data-uid-idx"));
+        const entryId = inp.getAttribute("data-uid-id");
         const qList = loadBlindQueue();
-        if (qList[idx]) {
-          qList[idx].uid = inp.value;
+        const target = qList.find((x) => x.id === entryId);
+        if (target) {
+          target.uid = inp.value;
           saveBlindQueue(qList);
           inp.classList.toggle("matched", inp.value.trim() !== "");
           const statsEl = document.getElementById("bqMatchedStats");
           if (statsEl) {
-            const mCount = qList.filter((x) => (x.uid || "").trim() !== "").length;
-            statsEl.textContent = `${mCount} of ${qList.length} UIDs matched • Saved locally on this device`;
+            const visibleSubset =
+              modalPacketFilter === "all"
+                ? qList
+                : qList.filter((item) => String(Number(item.packetNo) || 1) === String(modalPacketFilter));
+            const mCount = visibleSubset.filter((x) => (x.uid || "").trim() !== "").length;
+            statsEl.textContent = `${mCount} of ${visibleSubset.length} UIDs matched • Stored on this device`;
           }
         }
       });
       inp.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
-          const idx = Number(inp.getAttribute("data-uid-idx"));
-          const nextInp = queueModalEl.querySelector(`.bq-uid-input[data-uid-idx="${idx + 1}"]`);
-          if (nextInp) nextInp.focus();
+          if (uidInputs[visIdx + 1]) uidInputs[visIdx + 1].focus();
         }
       });
     });
 
     queueModalEl.querySelectorAll(".bq-mini-load").forEach((btn) => {
       btn.onclick = function () {
-        const idx = Number(btn.getAttribute("data-load-idx"));
+        const entryId = btn.getAttribute("data-load-id");
         const qList = loadBlindQueue();
-        if (qList[idx]) {
-          loadQueueEntryIntoTable(qList[idx]);
+        const target = qList.find((x) => x.id === entryId);
+        if (target) {
+          loadQueueEntryIntoTable(target);
           queueModalEl.classList.remove("open");
         }
       };
@@ -1659,9 +2277,8 @@
 
     queueModalEl.querySelectorAll(".bq-mini-del").forEach((btn) => {
       btn.onclick = function () {
-        const idx = Number(btn.getAttribute("data-del-idx"));
-        const qList = loadBlindQueue();
-        qList.splice(idx, 1);
+        const entryId = btn.getAttribute("data-del-id");
+        const qList = loadBlindQueue().filter((x) => x.id !== entryId);
         saveBlindQueue(qList);
         renderBlindQueueModal();
       };
@@ -1669,17 +2286,29 @@
 
     document.getElementById("bqClearAllBtn").onclick = function () {
       const qList = loadBlindQueue();
-      if (qList.length === 0) return;
-      if (confirm(`Clear all ${qList.length} queued sheets? Make sure you have exported CSV/Excel first.`)) {
-        saveBlindQueue([]);
+      if (filteredQueue.length === 0) return;
+      const scopeLabel = modalPacketFilter === "all" ? `all ${qList.length} queued sheets` : `Packet ${modalPacketFilter} (${filteredQueue.length} sheets)`;
+      if (confirm(`Clear ${scopeLabel}? Make sure you have exported CSV/Excel first.`)) {
+        const nextList =
+          modalPacketFilter === "all"
+            ? []
+            : qList.filter((item) => String(Number(item.packetNo) || 1) !== String(modalPacketFilter));
+        saveBlindQueue(nextList);
         renderBlindQueueModal();
       }
     };
 
+    const getLatestFiltered = () => {
+      const fresh = loadBlindQueue();
+      return modalPacketFilter === "all"
+        ? fresh
+        : fresh.filter((item) => String(Number(item.packetNo) || 1) === String(modalPacketFilter));
+    };
+
     document.getElementById("bqCopyTsvBtn").onclick = function () {
-      const qList = loadBlindQueue();
-      if (qList.length === 0) return;
-      const { tsv } = buildQueueCsvAndTsv(qList);
+      const latestFiltered = getLatestFiltered();
+      if (latestFiltered.length === 0) return;
+      const { tsv } = buildQueueCsvAndTsv(latestFiltered);
       const copyBtn = document.getElementById("bqCopyTsvBtn");
       const done = () => {
         copyBtn.textContent = "✔ Copied for Excel!";
@@ -1693,20 +2322,22 @@
     };
 
     document.getElementById("bqDownloadCsvBtn").onclick = function () {
-      const qList = loadBlindQueue();
-      if (qList.length === 0) return;
-      const { csv } = buildQueueCsvAndTsv(qList);
+      const latestFiltered = getLatestFiltered();
+      if (latestFiltered.length === 0) return;
+      const { csv } = buildQueueCsvAndTsv(latestFiltered);
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `CO-MASTER_Blind_Sheets_${new Date().toISOString().slice(0, 10)}.csv`;
+      const pSuffix = modalPacketFilter === "all" ? "All_Packets" : `Packet_${modalPacketFilter}`;
+      a.download = `CO-MASTER_${pSuffix}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
   }
 
   function openBlindQueueModal() {
+    modalPacketFilter = "all";
     renderBlindQueueModal();
     if (queueModalEl) queueModalEl.classList.add("open");
   }
@@ -1844,7 +2475,8 @@
       .join("");
 
     const hasSave = typeof window.submitStudentData === "function";
-    const nextSheetNum = loadBlindQueue().reduce((m, item) => Math.max(m, Number(item.sheetNo) || 0), 0) + 1;
+    const activePacketNo = getActivePacket();
+    const nextSheetNum = getNextSheetNumForPacket(activePacketNo);
 
     backdrop.innerHTML = `
       <div class="big-eval-card">
@@ -1868,7 +2500,7 @@
             ${
               hasSave
                 ? `<button type="button" class="big-eval-btn-save" id="bigEvalSaveBtn">✔ Save Student</button>`
-                : `<button type="button" class="big-eval-btn-save" id="bigEvalQueueSaveBtn">📑 Save Sheet #${nextSheetNum} &amp; Next</button>`
+                : `<button type="button" class="big-eval-btn-save" id="bigEvalQueueSaveBtn">📑 Save P${activePacketNo} Sheet #${nextSheetNum} &amp; Next</button>`
             }
           </div>
         </div>
@@ -1894,7 +2526,7 @@
       modalQueueSaveBtn.onclick = function () {
         const entry = captureCurrentSheetToQueue();
         if (entry) {
-          foldPageSummaryAndReset(`📖 Saved Sheet #${entry.sheetNo} • Next Paper Ready`);
+          foldPageSummaryAndReset(`📖 Saved Packet ${entry.packetNo} • Sheet #${entry.sheetNo}`);
         }
       };
     }
@@ -2333,17 +2965,34 @@
       };
       controls.appendChild(submitQuickBtn);
     } else {
+      packetSelectEl = document.createElement("select");
+      packetSelectEl.id = "quickPacketSelect";
+      packetSelectEl.className = "quick-packet-select";
+      packetSelectEl.title = "Select Answer Sheet Packet (1 to 25)";
+      for (let p = 1; p <= MAX_PACKETS; p++) {
+        const opt = document.createElement("option");
+        opt.value = String(p);
+        opt.textContent = `📦 Packet ${p}`;
+        packetSelectEl.appendChild(opt);
+      }
+      packetSelectEl.onchange = function () {
+        setActivePacket(packetSelectEl.value);
+        const nextNum = getNextSheetNumForPacket(getActivePacket());
+        setStatus(`Selected Packet ${getActivePacket()} (Next: Sheet #${nextNum})`, "success");
+      };
+      controls.appendChild(packetSelectEl);
+
       const quickSaveSheetBtn = document.createElement("button");
       quickSaveSheetBtn.type = "button";
       quickSaveSheetBtn.id = "quickSaveSheetBtn";
       quickSaveSheetBtn.className = "quick-ctrl-btn quick-btn-submit";
       quickSaveSheetBtn.innerHTML = "💾 Save Sheet";
-      quickSaveSheetBtn.title = "Save current sheet to Blind Queue & reset for next paper";
+      quickSaveSheetBtn.title = "Save current sheet into selected Packet & reset for next paper";
       quickSaveSheetBtn.onclick = function () {
         const entry = captureCurrentSheetToQueue();
         if (entry) {
           resetAllMarksInBar();
-          setStatus(`Saved Sheet #${entry.sheetNo}! Ready for next paper.`, "success");
+          setStatus(`Saved Packet ${entry.packetNo} Sheet #${entry.sheetNo}! Next ready.`, "success");
         }
       };
       controls.appendChild(quickSaveSheetBtn);
@@ -2352,9 +3001,9 @@
       queueBtn.type = "button";
       queueBtn.id = "quickQueueBtn";
       queueBtn.className = "quick-ctrl-btn quick-btn-queue";
-      queueBtn.title = "View Blind Checked Sheets, enter UIDs & export CSV/Excel";
+      queueBtn.title = "View Blind Checked Sheets by Packet, enter UIDs & export CSV/Excel";
       queueBtn.onclick = openBlindQueueModal;
-      updateQueueButtonLabel();
+      refreshPacketAndQueueUI();
       controls.appendChild(queueBtn);
     }
 
@@ -2428,6 +3077,7 @@
     });
     syncWithTable();
     initPage2LiveBlueprintSync();
+    checkUrlSyncParamOnStartup();
   }
 
   const LIVE_RTDB_URL = "https://co-master-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -2729,4 +3379,10 @@
   } else {
     createQuickMarksBar();
   }
+})();
+
+/* Embedded MIT qrcode-generator@1.4.4 for offline Transfer Sync QR */
+(function(){ if(window.__coMasterQr) return;
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)};
+window.__coMasterQr = qrcode;
 })();
