@@ -1,4 +1,4 @@
-const CACHE_NAME = "co-master-pwa-v13";
+const CACHE_NAME = "co-master-pwa-v14";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   "./Contact.html",
   "./voice-marks.js",
   "./pwa-register.js",
+  "./jsQR.min.js",
   "./co-master-logo.png",
   "./Logo.png",
   "./logo2.png",

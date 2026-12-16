@@ -500,6 +500,39 @@
             window.openShareBlueprint(false);
         };
         resetGroup.appendChild(btn);
+
+        if (!document.getElementById("scanBlueprintBtn")) {
+            const scanBtn = document.createElement("button");
+            scanBtn.type = "button";
+            scanBtn.id = "scanBlueprintBtn";
+            scanBtn.className = "btn-action btn-share-bp";
+            scanBtn.innerHTML = '<i class="fas fa-camera"></i> Scan QR';
+            scanBtn.onclick = function () {
+                if (typeof window.openCoMasterQrScanner !== "function") {
+                    alert("QR Scanner is loading — please try again.");
+                    return;
+                }
+                window.openCoMasterQrScanner(function (rawText) {
+                    const txt = String(rawText || "").trim();
+                    if (!txt) return;
+                    try {
+                        if (txt.includes("?") && (txt.includes("live=") || txt.includes("bp=") || txt.includes("sync="))) {
+                            window.location.href = txt;
+                            return;
+                        }
+                    } catch (e) {}
+                    const codeMatch = txt.toUpperCase().match(/CM-[A-Z0-9]{4,8}/);
+                    if (codeMatch) {
+                        const targetNext = cfg.nextUrl || "EST_CO_Calc.html";
+                        const sep = targetNext.includes("?") ? "&" : "?";
+                        window.location.href = `${targetNext}${sep}sync=${encodeURIComponent(codeMatch[0])}`;
+                        return;
+                    }
+                    alert("Scanned QR is not a CO-MASTER Blueprint or Sync link.");
+                });
+            };
+            resetGroup.appendChild(scanBtn);
+        }
     }
 
     function loadInitialState() {

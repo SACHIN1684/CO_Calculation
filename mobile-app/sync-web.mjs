@@ -21,6 +21,7 @@ const staticFiles = [
   "blueprint-ui.js",
   "voice-marks.js",
   "pwa-register.js",
+  "jsQR.min.js",
   "co-master-logo.png",
   "Logo.png",
   "logo2.png",

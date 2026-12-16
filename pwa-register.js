@@ -423,6 +423,117 @@
           font-size: 12px;
         }
       }
+
+      /* Built-in Mobile & PC Camera QR Scanner Modal */
+      .co-qr-scan-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10040;
+        background: rgba(15, 23, 42, 0.82);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .co-qr-scan-backdrop.open {
+        display: flex;
+      }
+      .co-qr-scan-card {
+        width: 100%;
+        max-width: 410px;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+        text-align: center;
+      }
+      html[data-theme="dark"] .co-qr-scan-card {
+        background: #111827;
+        color: #f8fafc;
+        border: 1px solid #334155;
+      }
+      .co-qr-scan-head {
+        background: linear-gradient(120deg, #0284c7 0%, #4f46e5 100%);
+        color: #ffffff;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .co-qr-scan-head h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .co-qr-scan-close {
+        margin: 0 !important;
+        min-width: auto !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 4px 10px !important;
+        font-size: 17px !important;
+        cursor: pointer;
+      }
+      .co-qr-scan-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .co-qr-viewfinder {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        aspect-ratio: 1 / 1;
+        background: #0f172a;
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .co-qr-viewfinder video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .co-qr-aim {
+        position: absolute;
+        inset: 18%;
+        border: 2.5px solid #4ade80;
+        border-radius: 14px;
+        box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+        pointer-events: none;
+      }
+      .co-qr-scan-status {
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        line-height: 1.4;
+      }
+      html[data-theme="dark"] .co-qr-scan-status {
+        color: #cbd5e1;
+      }
+      .co-qr-photo-btn {
+        margin: 0 !important;
+        min-width: auto !important;
+        width: 100%;
+        background: #16a34a !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 11px !important;
+        padding: 11px 16px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+      }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -687,4 +798,194 @@
   } else {
     setupInstallButton();
   }
+
+  /* Shared Camera & Photo QR Scanner for Blueprint + Sync Codes */
+  function loadJsQrLib() {
+    if (typeof window.jsQR === "function") return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = "./jsQR.min.js";
+      s.onload = function () {
+        resolve(typeof window.jsQR === "function");
+      };
+      s.onerror = function () {
+        resolve(false);
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  function decodeCanvasQr(canvas, ctx, detector) {
+    var w = canvas.width;
+    var h = canvas.height;
+    if (!w || !h) return Promise.resolve("");
+
+    if (typeof window.jsQR === "function") {
+      try {
+        var imgData = ctx.getImageData(0, 0, w, h);
+        var hit = window.jsQR(imgData.data, w, h, { inversionAttempts: "attemptBoth" });
+        if (hit && hit.data) return Promise.resolve(String(hit.data));
+      } catch (e) {}
+    }
+
+    if (detector) {
+      return detector
+        .detect(canvas)
+        .then(function (codes) {
+          return codes && codes[0] && codes[0].rawValue ? String(codes[0].rawValue) : "";
+        })
+        .catch(function () {
+          return "";
+        });
+    }
+    return Promise.resolve("");
+  }
+
+  window.openCoMasterQrScanner = function (onDecoded) {
+    injectThemeStyles();
+    var activeStream = null;
+    var scanTimer = null;
+    var closed = false;
+
+    var modal = document.getElementById("coQrScannerModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "coQrScannerModal";
+      modal.className = "co-qr-scan-backdrop";
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML =
+      '<div class="co-qr-scan-card">' +
+      '  <div class="co-qr-scan-head">' +
+      '    <h3>📷 Scan CO-MASTER QR</h3>' +
+      '    <button type="button" class="co-qr-scan-close" id="coQrCloseBtn">✕</button>' +
+      "  </div>" +
+      '  <div class="co-qr-scan-body">' +
+      '    <div class="co-qr-viewfinder" id="coQrViewfinder">' +
+      '      <video id="coQrVideo" playsinline muted autoplay></video>' +
+      '      <div class="co-qr-aim"></div>' +
+      "    </div>" +
+      '    <div class="co-qr-scan-status" id="coQrScanStatus">Opening mobile camera... Point at QR code</div>' +
+      '    <button type="button" class="co-qr-photo-btn" id="coQrPhotoBtn">📸 Use Phone Camera / Pick QR Image</button>' +
+      '    <input type="file" id="coQrFileInput" accept="image/*" capture="environment" style="display:none;" />' +
+      "  </div>" +
+      "</div>";
+
+    var video = document.getElementById("coQrVideo");
+    var statusEl = document.getElementById("coQrScanStatus");
+    var fileInp = document.getElementById("coQrFileInput");
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var detector =
+      typeof window.BarcodeDetector === "function"
+        ? (function () {
+            try {
+              return new window.BarcodeDetector({ formats: ["qr_code"] });
+            } catch (e) {
+              return null;
+            }
+          })()
+        : null;
+
+    function stopScanner() {
+      closed = true;
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (activeStream) {
+        try {
+          activeStream.getTracks().forEach(function (t) {
+            t.stop();
+          });
+        } catch (e) {}
+        activeStream = null;
+      }
+      modal.classList.remove("open");
+    }
+
+    function handleDetected(text) {
+      if (!text || closed) return;
+      stopScanner();
+      if (typeof onDecoded === "function") {
+        onDecoded(text);
+      }
+    }
+
+    modal.onclick = function (e) {
+      if (e.target === modal) stopScanner();
+    };
+    document.getElementById("coQrCloseBtn").onclick = stopScanner;
+
+    document.getElementById("coQrPhotoBtn").onclick = function () {
+      fileInp.click();
+    };
+
+    fileInp.onchange = function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      statusEl.textContent = "Reading QR from image...";
+      loadJsQrLib().then(function () {
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          var scale = Math.min(1, 900 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          decodeCanvasQr(canvas, ctx, detector).then(function (txt) {
+            if (txt) {
+              handleDetected(txt);
+            } else {
+              statusEl.textContent = "❌ No QR code detected in image. Try closer/clearer photo.";
+            }
+          });
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          statusEl.textContent = "❌ Could not open image.";
+        };
+        img.src = url;
+      });
+    };
+
+    modal.classList.add("open");
+
+    loadJsQrLib().then(function () {
+      if (closed) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Live camera not available here — tap the green button below to snap/pick QR!";
+        return;
+      }
+      navigator.mediaDevices
+        .getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
+        .then(function (stream) {
+          if (closed) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            return;
+          }
+          activeStream = stream;
+          video.srcObject = stream;
+          video.play().catch(function () {});
+          statusEl.textContent = "Point camera at CO-MASTER QR Code...";
+
+          scanTimer = setInterval(function () {
+            if (closed || video.readyState < 2 || !video.videoWidth) return;
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            decodeCanvasQr(canvas, ctx, detector).then(function (txt) {
+              if (txt) handleDetected(txt);
+            });
+          }, 220);
+        })
+        .catch(function () {
+          if (!closed) {
+            statusEl.textContent = "Camera access blocked/unavailable — tap the green button below to open Camera Photo!";
+          }
+        });
+    });
+  };
 })();

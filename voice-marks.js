@@ -1717,31 +1717,91 @@
   }
 
   function applyTransferData(payload) {
-    if (!payload || !Array.isArray(payload.queue)) return false;
-    const pid = QUEUE_PAGE_KEY;
+    if (!payload || !Array.isArray(payload.queue)) return { ok: false, hasBlueprint: false };
+    const targetPid = payload.pageId || QUEUE_PAGE_KEY;
+    const targetQueueKey = "comaster_blind_queue_" + targetPid;
+    const targetPacketKey = "comaster_active_packet_" + targetPid;
+    let appliedBlueprint = false;
 
-    // Restore blueprint too if provided so brand-new PCs work immediately
+    const writeSplitBlueprint = (pid, selCOs, qMarks, cWeights, usedList) => {
+      localStorage.setItem(`selectedCOs_${pid}`, JSON.stringify(selCOs));
+      localStorage.setItem(`questionMarks_${pid}`, JSON.stringify(qMarks));
+      localStorage.setItem(`coWeights_${pid}`, JSON.stringify(cWeights));
+      if (usedList) localStorage.setItem("usedCOs", JSON.stringify(usedList));
+    };
+
+    // 1. Restore from payload.blueprint if present and non-empty
     if (payload.blueprint) {
       try {
-        if (payload.blueprint.storageMode === "bundle" && payload.blueprint.bundle) {
-          localStorage.setItem(pid, JSON.stringify(payload.blueprint.bundle));
-        } else if (payload.blueprint.storageMode === "split") {
-          if (payload.blueprint.selectedCOs) localStorage.setItem(`selectedCOs_${pid}`, JSON.stringify(payload.blueprint.selectedCOs));
-          if (payload.blueprint.questionMarks) localStorage.setItem(`questionMarks_${pid}`, JSON.stringify(payload.blueprint.questionMarks));
-          if (payload.blueprint.coWeights) localStorage.setItem(`coWeights_${pid}`, JSON.stringify(payload.blueprint.coWeights));
-          if (payload.blueprint.usedCOs) localStorage.setItem("usedCOs", JSON.stringify(payload.blueprint.usedCOs));
+        if (payload.blueprint.storageMode === "bundle" && payload.blueprint.bundle && payload.blueprint.bundle.selectedCOs) {
+          localStorage.setItem(targetPid, JSON.stringify(payload.blueprint.bundle));
+          appliedBlueprint = Object.keys(payload.blueprint.bundle.selectedCOs).length > 0;
+        } else if (
+          payload.blueprint.storageMode === "split" &&
+          payload.blueprint.selectedCOs &&
+          Object.keys(payload.blueprint.selectedCOs).length > 0
+        ) {
+          writeSplitBlueprint(
+            targetPid,
+            payload.blueprint.selectedCOs,
+            payload.blueprint.questionMarks || {},
+            payload.blueprint.coWeights || { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 },
+            payload.blueprint.usedCOs
+          );
+          appliedBlueprint = true;
         }
       } catch (e) {}
     }
 
-    if (payload.activePacket) {
-      setActivePacket(payload.activePacket);
+    // 2. Fallback: reconstruct complete COs & Max Marks directly from saved sheet qRows if blueprint was missing
+    if (!appliedBlueprint && payload.queue.length > 0 && Array.isArray(payload.queue[0].qRows)) {
+      try {
+        const reconCOs = {};
+        const reconMarks = {};
+        const reconWeights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+        const qOrder = [];
+        payload.queue[0].qRows.forEach((r) => {
+          if (!r || !r.q) return;
+          qOrder.push(r.q);
+          reconMarks[r.q] = Number(r.max) || 0;
+          if (/^CO[1-5]$/i.test(String(r.co || ""))) {
+            const coUpper = String(r.co).toUpperCase();
+            reconCOs[r.q] = coUpper;
+            reconWeights[coUpper] = (reconWeights[coUpper] || 0) + reconMarks[r.q];
+          }
+        });
+        const usedList = Object.keys(reconWeights).filter((c) => reconWeights[c] > 0);
+        if (Object.keys(reconCOs).length > 0) {
+          if (targetPid === "page1" || targetPid === "page2") {
+            localStorage.setItem(
+              targetPid,
+              JSON.stringify({
+                selectedCOs: reconCOs,
+                questionMarks: reconMarks,
+                coWeights: reconWeights,
+                questionOrder: qOrder,
+                resetPressed: "false"
+              })
+            );
+          } else {
+            writeSplitBlueprint(targetPid, reconCOs, reconMarks, reconWeights, usedList);
+          }
+          appliedBlueprint = true;
+        }
+      } catch (e) {}
     }
+
     try {
-      localStorage.setItem(QUEUE_KEY, JSON.stringify(payload.queue));
+      localStorage.setItem(targetQueueKey, JSON.stringify(payload.queue));
+      if (payload.activePacket) {
+        localStorage.setItem(targetPacketKey, String(payload.activePacket));
+      }
+      if (targetPid === QUEUE_PAGE_KEY) {
+        if (payload.activePacket) setActivePacket(payload.activePacket);
+        refreshPacketAndQueueUI(payload.queue);
+      }
     } catch (e) {}
-    refreshPacketAndQueueUI(payload.queue);
-    return true;
+    return { ok: true, hasBlueprint: appliedBlueprint, targetPid };
   }
 
   let autoTransferTimer = null;
@@ -1764,7 +1824,7 @@
       .then((res) => {
         if (!res.ok) throw new Error("HTTP " + res.status);
         if (!silent) {
-          syncStatusMessage = `☁️ Saved ${payload.queue.length} sheet(s) to Code ${cleanCode}!`;
+          syncStatusMessage = `☁️ Saved ${payload.queue.length} sheet(s) & COs to Code ${cleanCode}!`;
           renderBlindQueueModal();
         }
         return true;
@@ -1778,7 +1838,41 @@
       });
   }
 
-  function pullTransferFromCloud(codeInput, reloadPageAfter) {
+  function getPage2UrlForPageId(pid) {
+    if (pid === "WL3") return "EST_CO_Calc.html";
+    if (pid === "WL1") return "MST_CO_Calc.html";
+    if (pid === "page2") return "EST_CO_Calc_WL2.html?pageId=page2";
+    if (pid === "page1") return "MST_CO_Calc_WL2.html?pageId=page1";
+    return null;
+  }
+
+  function handleDecodedScannerText(rawText) {
+    const txt = String(rawText || "").trim();
+    if (!txt) return;
+    try {
+      if (txt.includes("?") && (txt.includes("live=") || txt.includes("bp="))) {
+        window.location.href = txt;
+        return;
+      }
+      if (txt.includes("sync=")) {
+        const u = new URL(txt, window.location.href);
+        const sc = (u.searchParams.get("sync") || "").trim().toUpperCase();
+        if (sc) {
+          pullTransferFromCloud(sc, true);
+          return;
+        }
+      }
+    } catch (e) {}
+    const codeMatch = txt.toUpperCase().match(/CM-[A-Z0-9]{4,8}/);
+    if (codeMatch) {
+      pullTransferFromCloud(codeMatch[0], true);
+      return;
+    }
+    syncStatusMessage = "❌ Unrecognized QR code. Scan a CO-MASTER Blueprint or Sync QR.";
+    if (queueModalEl && queueModalEl.classList.contains("open")) renderBlindQueueModal();
+  }
+
+  function pullTransferFromCloud(codeInput) {
     const cleanCode = String(codeInput || "").trim().toUpperCase();
     if (!cleanCode) return Promise.resolve(false);
     return fetch(`${LIVE_RTDB_URL}/transfers/${encodeURIComponent(cleanCode)}.json?t=${Date.now()}`, {
@@ -1791,23 +1885,33 @@
           if (queueModalEl && queueModalEl.classList.contains("open")) renderBlindQueueModal();
           return false;
         }
-        const hadBlueprintBefore =
-          QUEUE_PAGE_KEY === "page1" || QUEUE_PAGE_KEY === "page2"
-            ? Boolean(localStorage.getItem(QUEUE_PAGE_KEY))
-            : Boolean(localStorage.getItem(`selectedCOs_${QUEUE_PAGE_KEY}`));
-        applyTransferData(data);
+        const res = applyTransferData(data);
+        const destPid = res.targetPid || QUEUE_PAGE_KEY;
         try {
-          localStorage.setItem(SYNC_CODE_KEY, cleanCode);
+          localStorage.setItem("comaster_sync_code_" + destPid, cleanCode);
+          sessionStorage.setItem(
+            "comaster_sync_toast_" + destPid,
+            `☁️ Loaded ${data.queue.length} sheet(s) & all COs from ${cleanCode}!`
+          );
         } catch (e) {}
-        syncStatusMessage = `✔ Loaded ${data.queue.length} sheet(s) from ${cleanCode}!`;
-        if (reloadPageAfter && !hadBlueprintBefore) {
+
+        // Rebuild Page 2 table & CO cards immediately so all COs and Max Marks take effect
+        if (destPid !== QUEUE_PAGE_KEY) {
+          const destUrl = getPage2UrlForPageId(destPid);
+          if (destUrl) {
+            window.location.href = destUrl;
+            return true;
+          }
+        }
+        if (res.hasBlueprint) {
           window.location.reload();
           return true;
         }
+        syncStatusMessage = `✔ Loaded ${data.queue.length} sheet(s) from ${cleanCode}!`;
         if (queueModalEl && queueModalEl.classList.contains("open")) {
           renderBlindQueueModal();
         }
-        setStatus(`☁️ Synced ${data.queue.length} sheet(s) from ${cleanCode}!`, "success");
+        setStatus(syncStatusMessage, "success");
         return true;
       })
       .catch(() => {
@@ -1828,7 +1932,7 @@
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, "", cleanUrl);
       }
-      pullTransferFromCloud(syncCode, true);
+      pullTransferFromCloud(syncCode);
     } catch (e) {}
   }
 
@@ -2108,6 +2212,7 @@
               <div class="bq-transfer-row">
                 <input type="text" class="bq-code-input" id="bqPullCodeInput" placeholder="Enter Code (e.g. CM-4829)" />
                 <button type="button" class="bq-tr-btn grn" id="bqPullCodeBtn">Load</button>
+                <button type="button" class="bq-tr-btn" id="bqScanQrBtn" title="Open Mobile Camera QR Scanner">📷 Scan QR</button>
               </div>
               <div class="bq-transfer-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed #cbd5e1;">
                 <button type="button" class="bq-tr-btn sec" id="bqDownloadJsonBtn">💾 Backup (.json)</button>
@@ -2183,8 +2288,19 @@
 
     document.getElementById("bqPullCodeBtn").onclick = function () {
       const codeVal = document.getElementById("bqPullCodeInput").value;
-      pullTransferFromCloud(codeVal, false);
+      pullTransferFromCloud(codeVal);
     };
+
+    const scanQrBtn = document.getElementById("bqScanQrBtn");
+    if (scanQrBtn) {
+      scanQrBtn.onclick = function () {
+        if (typeof window.openCoMasterQrScanner === "function") {
+          window.openCoMasterQrScanner(handleDecodedScannerText);
+        } else {
+          alert("QR Scanner is loading — please refresh and try again.");
+        }
+      };
+    }
 
     document.getElementById("bqDownloadJsonBtn").onclick = function () {
       const obj = buildFullBackupObject();
@@ -2209,7 +2325,18 @@
       reader.onload = function () {
         try {
           const parsed = JSON.parse(String(reader.result || ""));
-          if (applyTransferData(parsed)) {
+          const res = applyTransferData(parsed);
+          if (res && res.ok) {
+            try {
+              sessionStorage.setItem(
+                "comaster_sync_toast_" + (res.targetPid || QUEUE_PAGE_KEY),
+                `✔ Restored ${parsed.queue.length} sheet(s) & COs from backup file!`
+              );
+            } catch (err) {}
+            if (res.hasBlueprint) {
+              window.location.reload();
+              return;
+            }
             syncStatusMessage = `✔ Restored ${parsed.queue.length} sheet(s) from backup file!`;
             renderBlindQueueModal();
           } else {
@@ -3235,6 +3362,13 @@
   function restoreMarksAfterLiveReload() {
     const pid = getP2LivePageId();
     if (!pid) return;
+    try {
+      const syncToast = sessionStorage.getItem("comaster_sync_toast_" + pid);
+      if (syncToast) {
+        sessionStorage.removeItem("comaster_sync_toast_" + pid);
+        setStatus(syncToast, "success");
+      }
+    } catch (e) {}
     let raw = null;
     try {
       raw = sessionStorage.getItem("comaster_restore_marks_" + pid);
