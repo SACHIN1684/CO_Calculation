@@ -1,4 +1,4 @@
-const CACHE_NAME = "co-master-pwa-v15";
+const CACHE_NAME = "co-master-pwa-v16";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

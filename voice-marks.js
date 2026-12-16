@@ -261,6 +261,10 @@
         cursor: pointer;
         transform: none !important;
         min-width: 0 !important;
+        width: auto !important;
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
       }
       button.calc-tv-q-pill.is-filled {
         background: rgba(22, 163, 74, 0.22) !important;
@@ -867,48 +871,123 @@
           box-sizing: border-box !important;
           width: 100% !important;
           max-width: 100% !important;
-          padding-left: 10px !important;
-          padding-right: 10px !important;
+          padding: 8px 8px !important;
+          margin: 6px auto !important;
+          border-radius: 14px !important;
         }
         .calc-shell-box {
-          padding: 8px;
-          border-radius: 18px;
-          gap: 8px;
+          padding: 7px;
+          border-radius: 16px;
+          gap: 7px;
+          margin: 4px 0 8px;
         }
         .calc-lcd-wrap {
           padding: 5px;
           border-radius: 12px;
         }
-        .calc-tv-grid {
-          grid-template-columns: minmax(0, 1fr) 114px;
-          min-height: 150px;
+        .calc-tv-screen {
+          border-width: 2.5px;
+          border-radius: 13px;
         }
-        .calc-tv-main {
-          padding: 10px 10px 9px;
-          gap: 7px;
+        .calc-tv-topbar {
+          padding: 5px 9px;
+          gap: 6px;
         }
-        .calc-tv-main-msg {
-          font-size: 20px;
+        .calc-tv-brand {
+          font-size: 10px;
+          letter-spacing: 0.05em;
         }
-        .calc-tv-sub-msg {
-          font-size: 12.5px;
-        }
-        .calc-tv-side {
-          padding: 10px 6px;
-          gap: 5px;
-        }
-        .calc-tv-total-val {
-          font-size: 25px;
-        }
-        .calc-tv-total-denom {
-          font-size: 12px;
-        }
-        button.calc-tv-q-pill {
-          padding: 2.5px 6px !important;
+        .calc-view-toggle-btn {
+          padding: 3px 8px !important;
           font-size: 10.5px !important;
         }
+        .calc-tv-grid {
+          grid-template-columns: minmax(0, 1fr) 98px;
+          min-height: 118px;
+        }
+        .calc-tv-main {
+          padding: 8px 9px 7px;
+          gap: 6px;
+        }
+        .calc-tv-badge {
+          font-size: 9.5px;
+          padding: 2px 7px;
+        }
+        .calc-tv-main-msg {
+          font-size: 17.5px;
+        }
+        .calc-tv-sub-msg {
+          font-size: 11.5px;
+        }
+        .calc-tv-q-strip {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          max-width: 100%;
+          min-width: 0;
+          padding-top: 6px;
+          gap: 5px;
+        }
+        .calc-tv-q-strip::-webkit-scrollbar {
+          display: none;
+        }
+        .calc-tv-side {
+          padding: 8px 5px;
+          gap: 4px;
+        }
+        .calc-tv-side-label {
+          font-size: 9.5px;
+        }
+        .calc-tv-total-val {
+          font-size: 22px;
+        }
+        .calc-tv-total-denom {
+          font-size: 11px;
+        }
+        .calc-tv-filled-pill {
+          font-size: 10px;
+          padding: 2px 6px;
+        }
+        .calc-tv-co-mini {
+          display: none;
+        }
+        button.calc-tv-q-pill {
+          flex: 0 0 auto !important;
+          flex-shrink: 0 !important;
+          width: auto !important;
+          white-space: nowrap !important;
+          padding: 3px 7px !important;
+          font-size: 10.5px !important;
+        }
+        .quick-pad-header {
+          gap: 5px;
+          margin-bottom: 2px;
+        }
         .quick-pickers-wrap {
-          justify-content: flex-start;
+          width: 100%;
+          flex-wrap: nowrap;
+          justify-content: space-between;
+          gap: 5px;
+        }
+        .quick-style-picker {
+          flex: 1 1 0;
+          min-width: 0;
+          flex-wrap: nowrap;
+          justify-content: space-between;
+          padding: 3px 5px;
+          gap: 3px;
+        }
+        .quick-style-title {
+          font-size: 10px;
+          padding: 0 2px;
+          white-space: nowrap;
+        }
+        .quick-style-select {
+          flex: 1;
+          min-width: 0;
+          font-size: 11px !important;
+          padding: 3px 4px !important;
+          min-height: 24px;
         }
         .calc-lcd-header {
           padding: 7px 9px;
@@ -916,69 +995,87 @@
           gap: 4px;
         }
         .calc-lcd-total {
-          font-size: 12.5px;
-          padding: 2px 8px;
+          font-size: 12px;
+          padding: 2px 7px;
         }
         .quick-marks-bar {
-          padding: 10px 10px 12px;
-          gap: 8px;
+          padding: 8px 8px 9px;
+          gap: 7px;
           margin: 0;
-          border-radius: 13px;
+          border-radius: 12px;
         }
         html #calcShellBox .calc-lcd-header .quick-status-text {
-          font-size: 14px;
+          font-size: 13.5px;
         }
         .quick-hint-text {
           display: none;
         }
-        .quick-marks-bar button.quick-ctrl-btn {
-          padding: 6px 9px !important;
-          font-size: 12px !important;
+        #calcShellBox .quick-marks-controls {
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 5px !important;
+          width: 100% !important;
+        }
+        #calcShellBox .quick-marks-bar button.quick-ctrl-btn,
+        #calcShellBox .quick-packet-select {
+          width: 100% !important;
+          min-width: 0 !important;
+          justify-content: center !important;
+          padding: 7px 4px !important;
+          font-size: 11px !important;
+          border-radius: 8px !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          box-sizing: border-box !important;
         }
         .quick-pad-row {
-          gap: 8px;
-          padding: 8px 0 2px;
+          gap: 6px;
+          padding: 6px 0 2px;
+        }
+        .calc-shell-box[data-keypad-pos="bottom"] .quick-pad-row {
+          padding: 0 0 8px;
         }
         .quick-pad-label {
-          font-size: 13.5px;
+          font-size: 13px;
         }
         .quick-marks-bar button.quick-style-chip {
           padding: 3px 8px !important;
           font-size: 11px !important;
         }
         .quick-marks-bar button.quick-num-btn.style-box {
-          flex: 1 0 50px;
-          max-width: 74px;
-          min-width: 48px;
-          padding: 10px 9px !important;
-          font-size: 17px !important;
+          flex: 1 0 44px;
+          max-width: 64px;
+          min-width: 42px;
+          padding: 9px 6px !important;
+          font-size: 16px !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-duck,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-duck {
-          width: 64px;
-          min-width: 64px;
-          height: 54px;
+          width: 56px;
+          min-width: 56px;
+          height: 48px;
           padding: 0 !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-coin,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-coin {
-          width: 48px !important;
-          min-width: 48px !important;
-          height: 48px !important;
-          font-size: 15.5px !important;
+          width: 44px !important;
+          min-width: 44px !important;
+          height: 44px !important;
+          font-size: 14.5px !important;
         }
         html .quick-marks-bar button.quick-num-btn.style-star,
         html[data-theme="dark"] .quick-marks-bar button.quick-num-btn.style-star {
-          width: 56px;
-          min-width: 56px;
-          height: 56px;
+          width: 52px;
+          min-width: 52px;
+          height: 52px;
           padding: 0 !important;
         }
         .quick-shape-val {
-          font-size: 14px;
+          font-size: 13px;
         }
         .quick-marks-bar button.quick-num-btn.is-half .quick-shape-val {
-          font-size: 12.5px;
+          font-size: 11.5px;
         }
         .quick-table-scroll {
           max-height: 205px;
@@ -2474,7 +2571,7 @@
       Array.from(packetSelectEl.options).forEach((opt) => {
         const pNum = Number(opt.value);
         const c = counts[pNum] || 0;
-        opt.textContent = c > 0 ? `📦 Packet ${pNum} (${c})` : `📦 Packet ${pNum}`;
+        opt.textContent = c > 0 ? `📦 Pkt ${pNum} (${c})` : `📦 Pkt ${pNum}`;
       });
       packetSelectEl.value = String(activeP);
     }
@@ -3432,6 +3529,13 @@
       };
       tvQStripEl.appendChild(pill);
     });
+    const activePill = tvQStripEl.querySelector(".calc-tv-q-pill.is-active");
+    if (activePill && tvQStripEl.scrollWidth > tvQStripEl.clientWidth) {
+      tvQStripEl.scrollLeft = Math.max(
+        0,
+        activePill.offsetLeft - tvQStripEl.clientWidth / 2 + activePill.offsetWidth / 2
+      );
+    }
   }
 
   function updateTvDisplay(warningText) {
@@ -3871,7 +3975,7 @@
       for (let p = 1; p <= MAX_PACKETS; p++) {
         const opt = document.createElement("option");
         opt.value = String(p);
-        opt.textContent = `📦 Packet ${p}`;
+        opt.textContent = `📦 Pkt ${p}`;
         packetSelectEl.appendChild(opt);
       }
       packetSelectEl.onchange = function () {
