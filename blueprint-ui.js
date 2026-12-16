@@ -43,6 +43,9 @@
         liveSession = sess;
         try {
             if (sess) {
+                sess.pageId = cfg.pageId;
+                sess.storageMode = cfg.storageMode;
+                sess.questions = [...QUESTIONS];
                 localStorage.setItem(LIVE_SESSION_KEY, JSON.stringify(sess));
             } else {
                 localStorage.removeItem(LIVE_SESSION_KEY);
@@ -150,9 +153,13 @@
     function scheduleHostPush() {
         if (!liveSession || liveSession.mode !== "host") return;
         clearTimeout(hostPushTimer);
+        const mappedCount = Object.keys(selectedCOs).filter(q => COS.includes(selectedCOs[q])).length;
+        const mismatch = getOrMismatch();
+        // When switching a question's CO (click to unselect -> click new CO), hold briefly so colleagues receive a clean swap
+        const delayMs = mappedCount === QUESTIONS.length && !mismatch ? 350 : 2200;
         hostPushTimer = setTimeout(function () {
             pushLiveBlueprintNow();
-        }, 180);
+        }, delayMs);
     }
 
     function stopLiveSubscriptions() {
@@ -171,6 +178,10 @@
         if (remoteObj.token === lastSyncedToken) return;
         const ok = applyBlueprintTokenToState(remoteObj.token, true);
         if (ok) {
+            if (liveSession) {
+                liveSession.lastToken = remoteObj.token;
+                saveLiveSession(liveSession);
+            }
             updateLiveStatusBanner(
                 `🔄 Updated live by Host (Room: ${liveSession.roomId}) at ${new Date().toLocaleTimeString()}`
             );
@@ -801,6 +812,10 @@
         }
 
         recomputeAllWeights();
+        if (liveSession && liveSession.roomId) {
+            liveSession.lastToken = buildBlueprintToken();
+            saveLiveSession(liveSession);
+        }
         if (cfg.storageMode === "split") {
             const usedCOs = COS.filter(co => (coWeights[co] || 0) > 0);
             localStorage.setItem("usedCOs", JSON.stringify(usedCOs));

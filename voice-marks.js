@@ -689,6 +689,321 @@
         background: #16a34a !important;
         color: #ffffff !important;
       }
+      .quick-btn-queue {
+        background: #ede9fe !important;
+        color: #5b21b6 !important;
+      }
+      .quick-btn-queue:hover {
+        background: #ddd6fe !important;
+      }
+      html[data-theme="dark"] .quick-btn-queue {
+        background: #4c1d95 !important;
+        color: #ede9fe !important;
+      }
+
+      /* Blind Sheet Queue & UID Matching Modal */
+      .bq-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        z-index: 10010;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .bq-backdrop.open {
+        display: flex;
+      }
+      .bq-card {
+        width: 100%;
+        max-width: 720px;
+        max-height: 90vh;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        text-align: left;
+      }
+      html[data-theme="dark"] .bq-card {
+        background: #111827;
+        color: #f8fafc;
+        border: 1px solid #334155;
+      }
+      .bq-head {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #dc2626 100%);
+        color: #ffffff;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .bq-head h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .bq-head-sub {
+        font-size: 12px;
+        opacity: 0.9;
+        margin-top: 2px;
+      }
+      .bq-close-btn {
+        margin: 0 !important;
+        min-width: auto !important;
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 5px 11px !important;
+        font-size: 18px !important;
+        cursor: pointer;
+      }
+      .bq-list {
+        padding: 14px 16px;
+        overflow-y: auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .bq-empty {
+        text-align: center;
+        padding: 32px 16px;
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .bq-item {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 13px;
+        padding: 12px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      html[data-theme="dark"] .bq-item {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .bq-item-info {
+        flex: 1 1 260px;
+        min-width: 0;
+      }
+      .bq-item-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .bq-sheet-badge {
+        background: #0f172a;
+        color: #fde047;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+      .bq-score-text {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      html[data-theme="dark"] .bq-score-text {
+        color: #f8fafc;
+      }
+      .bq-co-line {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        line-height: 1.45;
+      }
+      html[data-theme="dark"] .bq-co-line {
+        color: #cbd5e1;
+      }
+      .bq-item-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1 1 220px;
+        justify-content: flex-end;
+      }
+      .bq-uid-input {
+        flex: 1;
+        min-width: 135px;
+        padding: 8px 10px !important;
+        margin: 0 !important;
+        border-radius: 9px;
+        border: 1.5px solid #94a3b8;
+        font-size: 13.5px !important;
+        font-weight: 700;
+        background: #ffffff;
+        color: #0f172a;
+      }
+      .bq-uid-input.matched {
+        border-color: #16a34a;
+        background: #f0fdf4;
+      }
+      html[data-theme="dark"] .bq-uid-input {
+        background: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: #475569 !important;
+      }
+      html[data-theme="dark"] .bq-uid-input.matched {
+        border-color: #22c55e !important;
+        background: #052e16 !important;
+      }
+      .bq-mini-btn {
+        margin: 0 !important;
+        min-width: auto !important;
+        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        border-radius: 8px !important;
+        border: none !important;
+        cursor: pointer;
+        transform: none !important;
+      }
+      .bq-mini-load {
+        background: #e0e7ff !important;
+        color: #3730a3 !important;
+      }
+      .bq-mini-del {
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+      }
+      .bq-foot {
+        padding: 12px 16px;
+        background: #f1f5f9;
+        border-top: 1px solid #cbd5e1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+      }
+      html[data-theme="dark"] .bq-foot {
+        background: #0f172a;
+        border-top-color: #334155;
+      }
+      .bq-foot-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex: 1;
+        justify-content: flex-end;
+      }
+      .bq-foot-btn {
+        margin: 0 !important;
+        min-width: auto !important;
+        padding: 10px 14px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+        transform: none !important;
+      }
+      .bq-csv-btn { background: #16a34a !important; color: #ffffff !important; }
+      .bq-copy-btn { background: #4f46e5 !important; color: #ffffff !important; }
+      .bq-clear-btn { background: #fee2e2 !important; color: #b91c1c !important; }
+
+      /* Page 2 Colleague Live Blueprint Update Notification (only for ?live= viewers) */
+      .bp-p2-alert {
+        margin: 10px 0;
+        padding: 13px 16px;
+        border-radius: 14px;
+        background: #fffbeb;
+        border: 2px solid #f59e0b;
+        border-left: 6px solid #d97706;
+        color: #78350f;
+        text-align: left;
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      html[data-theme="dark"] .bp-p2-alert {
+        background: #451a03 !important;
+        border-color: #f59e0b !important;
+        color: #fef3c7 !important;
+      }
+      .bp-p2-alert-title {
+        font-size: 15px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .bp-p2-diff-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .bp-p2-diff-chip {
+        background: #ffffff;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+      html[data-theme="dark"] .bp-p2-diff-chip {
+        background: #1e293b;
+        color: #fde68a;
+        border-color: #d97706;
+      }
+      .bp-p2-alert-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 2px;
+      }
+      .bp-p2-alert-actions button {
+        margin: 0 !important;
+        min-width: auto !important;
+        padding: 8px 14px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        border-radius: 9px !important;
+        border: none !important;
+        cursor: pointer;
+        transform: none !important;
+      }
+      .bp-p2-accept { background: #16a34a !important; color: #ffffff !important; }
+      .bp-p2-ignore { background: #e2e8f0 !important; color: #1e293b !important; }
+      .bp-p2-unlink { background: transparent !important; color: inherit !important; text-decoration: underline; }
+      html[data-theme="dark"] .bp-p2-ignore { background: #334155 !important; color: #f8fafc !important; }
+      .bp-p2-room-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #1e40af;
+        background: #dbeafe;
+        border: 1px solid #93c5fd;
+        padding: 3px 10px;
+        border-radius: 999px;
+        width: fit-content;
+      }
+      html[data-theme="dark"] .bp-p2-room-chip {
+        color: #bfdbfe;
+        background: #172554;
+        border-color: #3b82f6;
+      }
       .page-fold-layer {
         position: fixed;
         inset: 0;
@@ -1100,7 +1415,303 @@
     }
   }
 
-  function foldPageSummaryAndReset() {
+  const QUEUE_KEY =
+    "comaster_blind_queue_" +
+    (typeof PAGE_ID !== "undefined"
+      ? String(PAGE_ID)
+      : (new URLSearchParams(window.location.search).get("pageId") || location.pathname.split("/").pop()));
+  let queueBtn = null;
+  let queueModalEl = null;
+
+  function loadBlindQueue() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveBlindQueue(list) {
+    try {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+    } catch (e) {}
+    updateQueueButtonLabel(list.length);
+  }
+
+  function updateQueueButtonLabel(countOverride) {
+    if (!queueBtn) return;
+    const count = typeof countOverride === "number" ? countOverride : loadBlindQueue().length;
+    queueBtn.innerHTML = `📑 Queue (${count})`;
+  }
+
+  function captureCurrentSheetToQueue() {
+    const tbody = document.getElementById("coTableBody");
+    const data = getEvaluationData();
+    if (!tbody || !data) return null;
+
+    const qRows = [];
+    let hasAnyMark = false;
+    tbody.querySelectorAll("tr").forEach((tr) => {
+      const input = tr.querySelector('input[type="number"]');
+      if (!input) return;
+      const cells = tr.querySelectorAll("td");
+      const q = cells[0] ? cells[0].textContent.trim() : input.id.replace("_marks", "");
+      const maxM = Number(cells[1] ? cells[1].textContent.trim() : 0) || 0;
+      const co = cells[2] ? cells[2].textContent.trim().toUpperCase() : "";
+      const val = input.value !== "" ? Number(input.value) : "";
+      if (val !== "") hasAnyMark = true;
+      qRows.push({ q, max: maxM, co, val });
+    });
+
+    if (!hasAnyMark) {
+      alert("Please enter marks for at least one question before saving to Sheet Queue.");
+      return null;
+    }
+
+    const parts = data.totalText.split("/");
+    const obt = parts[0] ? parts[0].trim() : formatMark(data.computedObtained);
+    const maxTotal = parts[1] ? parts[1].trim() : formatMark(data.computedMax);
+    const pct =
+      !data.specialStatus && Number(maxTotal) > 0 && !Number.isNaN(Number(obt))
+        ? Math.round((Number(obt) / Number(maxTotal)) * 100)
+        : 0;
+
+    const coSummary = {};
+    data.coList.forEach((c) => {
+      coSummary[c.co] = { obtained: formatMark(c.obtained), max: formatMark(c.max), pct: c.pct };
+    });
+
+    const queue = loadBlindQueue();
+    const maxNo = queue.reduce((m, item) => Math.max(m, Number(item.sheetNo) || 0), 0);
+    const entry = {
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      sheetNo: maxNo + 1,
+      uid: "",
+      totalText: data.totalText,
+      obtained: obt,
+      max: maxTotal,
+      pct,
+      coSummary,
+      qRows,
+      savedAt: new Date().toISOString()
+    };
+    queue.push(entry);
+    saveBlindQueue(queue);
+    return entry;
+  }
+
+  function loadQueueEntryIntoTable(entry) {
+    const inputs = getEditableInputs();
+    const map = {};
+    (entry.qRows || []).forEach((r) => {
+      map[r.q] = r.val;
+    });
+    inputs.forEach((inp) => {
+      const tr = inp.closest("tr");
+      const q = tr && tr.cells[0] ? tr.cells[0].textContent.trim() : inp.id.replace("_marks", "");
+      inp.value = map[q] !== undefined && map[q] !== "" ? String(map[q]) : "";
+    });
+    if (typeof window.updateCOMarks === "function") {
+      window.updateCOMarks();
+    } else if (inputs[0]) {
+      inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    activeIndex = 0;
+    promptForCurrentRow(`Loaded Sheet #${entry.sheetNo}`, true);
+  }
+
+  function buildQueueCsvAndTsv(queue) {
+    const qNames = [];
+    const coNames = ["CO1", "CO2", "CO3", "CO4", "CO5"];
+    const firstRows = queue[0] && queue[0].qRows ? queue[0].qRows : [];
+    firstRows.forEach((r) => {
+      if (!qNames.includes(r.q)) qNames.push(r.q);
+    });
+    const usedCOs = coNames.filter((co) => queue.some((item) => item.coSummary && item.coSummary[co]));
+    const headers = ["Sheet #", "UID / Roll No", "Obtained", "Max Marks", "Percentage (%)", ...usedCOs, ...qNames];
+
+    const rows = queue.map((item) => {
+      const qMap = {};
+      (item.qRows || []).forEach((r) => {
+        qMap[r.q] = r.val === "" ? "" : r.val;
+      });
+      return [
+        `Sheet #${item.sheetNo}`,
+        item.uid || "",
+        item.obtained,
+        item.max,
+        item.pct,
+        ...usedCOs.map((co) => (item.coSummary && item.coSummary[co] ? item.coSummary[co].obtained : "")),
+        ...qNames.map((q) => (qMap[q] !== undefined ? qMap[q] : ""))
+      ];
+    });
+
+    const escCsv = (val) => {
+      const s = String(val ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = [headers, ...rows].map((row) => row.map(escCsv).join(",")).join("\n");
+    const tsv = [headers, ...rows].map((row) => row.map((v) => String(v ?? "").replace(/\t/g, " ")).join("\t")).join("\n");
+    return { csv, tsv };
+  }
+
+  function renderBlindQueueModal() {
+    if (!queueModalEl) {
+      queueModalEl = document.createElement("div");
+      queueModalEl.id = "blindQueueModal";
+      queueModalEl.className = "bq-backdrop";
+      queueModalEl.onclick = function (e) {
+        if (e.target === queueModalEl) queueModalEl.classList.remove("open");
+      };
+      document.body.appendChild(queueModalEl);
+    }
+
+    const queue = loadBlindQueue();
+    const matchedCount = queue.filter((q) => (q.uid || "").trim() !== "").length;
+
+    const itemsHtml =
+      queue.length === 0
+        ? '<div class="bq-empty">No sheets saved in queue yet.<br/>Check a paper, then tap <b>📑 Save Sheet &amp; Next</b> (or <b>💾 Save Sheet</b>) to queue it here before unsealing UIDs!</div>'
+        : queue
+            .map((item, idx) => {
+              const coLine = Object.keys(item.coSummary || {})
+                .map((co) => `${co}: ${item.coSummary[co].obtained}/${item.coSummary[co].max}`)
+                .join("  |  ");
+              const uidVal = (item.uid || "").replace(/"/g, "&quot;");
+              const isMatched = uidVal.trim() !== "";
+              return `
+                <div class="bq-item" data-qid="${item.id}">
+                  <div class="bq-item-info">
+                    <div class="bq-item-top">
+                      <span class="bq-sheet-badge">Sheet #${item.sheetNo}</span>
+                      <span class="bq-score-text">${item.totalText} (${item.pct}%)</span>
+                    </div>
+                    <div class="bq-co-line">${coLine || "No CO breakdown"}</div>
+                  </div>
+                  <div class="bq-item-right">
+                    <input type="text" class="bq-uid-input ${isMatched ? "matched" : ""}" data-uid-idx="${idx}" value="${uidVal}" placeholder="Enter UID / Roll No..." />
+                    <button type="button" class="bq-mini-btn bq-mini-load" data-load-idx="${idx}" title="Load into table">✏️ Load</button>
+                    <button type="button" class="bq-mini-btn bq-mini-del" data-del-idx="${idx}" title="Remove sheet">🗑️</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+    queueModalEl.innerHTML = `
+      <div class="bq-card">
+        <div class="bq-head">
+          <div>
+            <h3>📑 Blind Checked Sheets (${queue.length})</h3>
+            <div class="bq-head-sub" id="bqMatchedStats">${matchedCount} of ${queue.length} UIDs matched • Saved locally on this device</div>
+          </div>
+          <button type="button" class="bq-close-btn" id="bqCloseBtn">✕</button>
+        </div>
+        <div class="bq-list">${itemsHtml}</div>
+        <div class="bq-foot">
+          <button type="button" class="bq-foot-btn bq-clear-btn" id="bqClearAllBtn">🗑️ Clear All</button>
+          <div class="bq-foot-actions">
+            <button type="button" class="bq-foot-btn bq-copy-btn" id="bqCopyTsvBtn">📋 Copy for Excel</button>
+            <button type="button" class="bq-foot-btn bq-csv-btn" id="bqDownloadCsvBtn">📥 Download CSV</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("bqCloseBtn").onclick = () => queueModalEl.classList.remove("open");
+
+    queueModalEl.querySelectorAll(".bq-uid-input").forEach((inp) => {
+      inp.addEventListener("input", function () {
+        const idx = Number(inp.getAttribute("data-uid-idx"));
+        const qList = loadBlindQueue();
+        if (qList[idx]) {
+          qList[idx].uid = inp.value;
+          saveBlindQueue(qList);
+          inp.classList.toggle("matched", inp.value.trim() !== "");
+          const statsEl = document.getElementById("bqMatchedStats");
+          if (statsEl) {
+            const mCount = qList.filter((x) => (x.uid || "").trim() !== "").length;
+            statsEl.textContent = `${mCount} of ${qList.length} UIDs matched • Saved locally on this device`;
+          }
+        }
+      });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const idx = Number(inp.getAttribute("data-uid-idx"));
+          const nextInp = queueModalEl.querySelector(`.bq-uid-input[data-uid-idx="${idx + 1}"]`);
+          if (nextInp) nextInp.focus();
+        }
+      });
+    });
+
+    queueModalEl.querySelectorAll(".bq-mini-load").forEach((btn) => {
+      btn.onclick = function () {
+        const idx = Number(btn.getAttribute("data-load-idx"));
+        const qList = loadBlindQueue();
+        if (qList[idx]) {
+          loadQueueEntryIntoTable(qList[idx]);
+          queueModalEl.classList.remove("open");
+        }
+      };
+    });
+
+    queueModalEl.querySelectorAll(".bq-mini-del").forEach((btn) => {
+      btn.onclick = function () {
+        const idx = Number(btn.getAttribute("data-del-idx"));
+        const qList = loadBlindQueue();
+        qList.splice(idx, 1);
+        saveBlindQueue(qList);
+        renderBlindQueueModal();
+      };
+    });
+
+    document.getElementById("bqClearAllBtn").onclick = function () {
+      const qList = loadBlindQueue();
+      if (qList.length === 0) return;
+      if (confirm(`Clear all ${qList.length} queued sheets? Make sure you have exported CSV/Excel first.`)) {
+        saveBlindQueue([]);
+        renderBlindQueueModal();
+      }
+    };
+
+    document.getElementById("bqCopyTsvBtn").onclick = function () {
+      const qList = loadBlindQueue();
+      if (qList.length === 0) return;
+      const { tsv } = buildQueueCsvAndTsv(qList);
+      const copyBtn = document.getElementById("bqCopyTsvBtn");
+      const done = () => {
+        copyBtn.textContent = "✔ Copied for Excel!";
+        setTimeout(() => {
+          copyBtn.textContent = "📋 Copy for Excel";
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tsv).then(done).catch(() => {});
+      }
+    };
+
+    document.getElementById("bqDownloadCsvBtn").onclick = function () {
+      const qList = loadBlindQueue();
+      if (qList.length === 0) return;
+      const { csv } = buildQueueCsvAndTsv(qList);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `CO-MASTER_Blind_Sheets_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  }
+
+  function openBlindQueueModal() {
+    renderBlindQueueModal();
+    if (queueModalEl) queueModalEl.classList.add("open");
+  }
+
+  function foldPageSummaryAndReset(customToastText) {
     if (!modalEl) {
       playPageTurnSound();
       resetAllMarksInBar();
@@ -1172,7 +1783,7 @@
 
     const toast = document.createElement("div");
     toast.className = "page-fold-toast";
-    toast.textContent = "📖 Page Turned • Ready for Next Paper";
+    toast.textContent = typeof customToastText === "string" ? customToastText : "📖 Page Turned • Ready for Next Paper";
     layer.appendChild(toast);
 
     document.body.appendChild(layer);
@@ -1233,6 +1844,7 @@
       .join("");
 
     const hasSave = typeof window.submitStudentData === "function";
+    const nextSheetNum = loadBlindQueue().reduce((m, item) => Math.max(m, Number(item.sheetNo) || 0), 0) + 1;
 
     backdrop.innerHTML = `
       <div class="big-eval-card">
@@ -1253,7 +1865,11 @@
           <div class="big-eval-actions">
             <button type="button" class="big-eval-btn-edit" id="bigEvalEditBtn">✏️ Edit Marks</button>
             <button type="button" class="big-eval-btn-reset" id="bigEvalResetBtn">🔄 Reset & Next Paper</button>
-            ${hasSave ? `<button type="button" class="big-eval-btn-save" id="bigEvalSaveBtn">✔ Save Student</button>` : ""}
+            ${
+              hasSave
+                ? `<button type="button" class="big-eval-btn-save" id="bigEvalSaveBtn">✔ Save Student</button>`
+                : `<button type="button" class="big-eval-btn-save" id="bigEvalQueueSaveBtn">📑 Save Sheet #${nextSheetNum} &amp; Next</button>`
+            }
           </div>
         </div>
       </div>
@@ -1265,11 +1881,22 @@
     const editBtn = document.getElementById("bigEvalEditBtn");
     const modalResetBtn = document.getElementById("bigEvalResetBtn");
     const modalSaveBtn = document.getElementById("bigEvalSaveBtn");
+    const modalQueueSaveBtn = document.getElementById("bigEvalQueueSaveBtn");
 
     if (closeX) closeX.onclick = closeBigSummaryModal;
     if (editBtn) editBtn.onclick = closeBigSummaryModal;
     if (modalResetBtn) {
-      modalResetBtn.onclick = foldPageSummaryAndReset;
+      modalResetBtn.onclick = function () {
+        foldPageSummaryAndReset();
+      };
+    }
+    if (modalQueueSaveBtn) {
+      modalQueueSaveBtn.onclick = function () {
+        const entry = captureCurrentSheetToQueue();
+        if (entry) {
+          foldPageSummaryAndReset(`📖 Saved Sheet #${entry.sheetNo} • Next Paper Ready`);
+        }
+      };
     }
     if (modalSaveBtn) {
       modalSaveBtn.onclick = function () {
@@ -1705,6 +2332,30 @@
         }
       };
       controls.appendChild(submitQuickBtn);
+    } else {
+      const quickSaveSheetBtn = document.createElement("button");
+      quickSaveSheetBtn.type = "button";
+      quickSaveSheetBtn.id = "quickSaveSheetBtn";
+      quickSaveSheetBtn.className = "quick-ctrl-btn quick-btn-submit";
+      quickSaveSheetBtn.innerHTML = "💾 Save Sheet";
+      quickSaveSheetBtn.title = "Save current sheet to Blind Queue & reset for next paper";
+      quickSaveSheetBtn.onclick = function () {
+        const entry = captureCurrentSheetToQueue();
+        if (entry) {
+          resetAllMarksInBar();
+          setStatus(`Saved Sheet #${entry.sheetNo}! Ready for next paper.`, "success");
+        }
+      };
+      controls.appendChild(quickSaveSheetBtn);
+
+      queueBtn = document.createElement("button");
+      queueBtn.type = "button";
+      queueBtn.id = "quickQueueBtn";
+      queueBtn.className = "quick-ctrl-btn quick-btn-queue";
+      queueBtn.title = "View Blind Checked Sheets, enter UIDs & export CSV/Excel";
+      queueBtn.onclick = openBlindQueueModal;
+      updateQueueButtonLabel();
+      controls.appendChild(queueBtn);
     }
 
     topRow.appendChild(info);
@@ -1770,9 +2421,307 @@
     observer.observe(tbody, { childList: true });
 
     window.addEventListener("load", function () {
-      setTimeout(syncWithTable, 30);
+      setTimeout(function () {
+        syncWithTable();
+        restoreMarksAfterLiveReload();
+      }, 45);
     });
     syncWithTable();
+    initPage2LiveBlueprintSync();
+  }
+
+  const LIVE_RTDB_URL = "https://co-master-default-rtdb.asia-southeast1.firebasedatabase.app";
+  let p2LiveIgnoredToken = "";
+  let p2LiveEs = null;
+  let p2LivePoll = null;
+
+  function getP2LivePageId() {
+    try {
+      const qsPid = new URLSearchParams(window.location.search).get("pageId");
+      if (qsPid) return qsPid;
+    } catch (e) {}
+    if (typeof PAGE_ID !== "undefined" && PAGE_ID) return String(PAGE_ID);
+    const fname = (location.pathname.split("/").pop() || "").toLowerCase();
+    if (fname === "est_co_calc.html") return "WL3";
+    if (fname === "mst_co_calc.html") return "WL1";
+    return "";
+  }
+
+  function readP2ViewerSession() {
+    const pid = getP2LivePageId();
+    if (!pid) return null;
+    try {
+      const raw = JSON.parse(localStorage.getItem("comaster_live_bp_" + pid) || "null");
+      if (raw && raw.mode === "viewer" && raw.roomId) {
+        return raw;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function parseBpTokenParts(token, qList) {
+    if (!token || !token.startsWith("v1.")) return null;
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const marksArr = parts[1].split("-").map((n) => parseInt(n, 10));
+    const cosArr = parts[2].split("-").map((n) => parseInt(n, 10));
+    const len = marksArr.length;
+    if (cosArr.length !== len) return null;
+    const questions =
+      Array.isArray(qList) && qList.length === len
+        ? qList
+        : Array.from({ length: len }, (_, i) => `Q${i + 1}`);
+    const marks = {};
+    const cos = {};
+    const weights = { CO1: 0, CO2: 0, CO3: 0, CO4: 0, CO5: 0 };
+    questions.forEach((q, idx) => {
+      const m = Number.isFinite(marksArr[idx]) ? marksArr[idx] : 0;
+      marks[q] = m;
+      const cIdx = cosArr[idx];
+      if (cIdx >= 1 && cIdx <= 5) {
+        const coName = `CO${cIdx}`;
+        cos[q] = coName;
+        weights[coName] += m;
+      }
+    });
+    return { questions, marks, cos, weights };
+  }
+
+  function buildLocalTokenFromStorage(sess) {
+    const pid = getP2LivePageId();
+    const qs = Array.isArray(sess.questions) && sess.questions.length ? sess.questions : ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13"];
+    let qMarks = {};
+    let selCOs = {};
+    try {
+      if (sess.storageMode === "bundle") {
+        const bundle = JSON.parse(localStorage.getItem(pid) || "{}") || {};
+        qMarks = bundle.questionMarks || {};
+        selCOs = bundle.selectedCOs || {};
+      } else {
+        qMarks = JSON.parse(localStorage.getItem(`questionMarks_${pid}`) || "{}") || {};
+        selCOs = JSON.parse(localStorage.getItem(`selectedCOs_${pid}`) || "{}") || {};
+      }
+    } catch (e) {}
+    const mPart = qs.map((q) => (qMarks[q] !== undefined ? qMarks[q] : 0)).join("-");
+    const cPart = qs
+      .map((q) => {
+        const m = String(selCOs[q] || "").match(/^CO([1-5])$/);
+        return m ? m[1] : "0";
+      })
+      .join("-");
+    return `v1.${mPart}.${cPart}`;
+  }
+
+  function computeBpChanges(oldToken, newToken, qList) {
+    const oldParsed = parseBpTokenParts(oldToken, qList);
+    const newParsed = parseBpTokenParts(newToken, qList);
+    if (!newParsed) return ["Blueprint updated by Host"];
+    if (!oldParsed) return ["Question paper COs / max marks updated"];
+    const diffs = [];
+    newParsed.questions.forEach((q) => {
+      const oCo = oldParsed.cos[q] || "None";
+      const nCo = newParsed.cos[q] || "None";
+      const oM = oldParsed.marks[q] ?? 0;
+      const nM = newParsed.marks[q] ?? 0;
+      if (oCo !== nCo && oM !== nM) {
+        diffs.push(`${q}: ${oCo}→${nCo}, Max ${oM}→${nM}`);
+      } else if (oCo !== nCo) {
+        diffs.push(`${q}: ${oCo} → ${nCo}`);
+      } else if (oM !== nM) {
+        diffs.push(`${q}: Max ${oM} → ${nM}`);
+      }
+    });
+    return diffs.length ? diffs : ["Blueprint updated by Host"];
+  }
+
+  function applyLiveUpdateAndReload(remoteToken, sess) {
+    const pid = getP2LivePageId();
+    const parsed = parseBpTokenParts(remoteToken, sess.questions);
+    if (!parsed) return;
+
+    // Save currently typed student marks on Page 2 so nothing is lost on recalculation
+    const savedInputs = {};
+    getEditableInputs().forEach((inp) => {
+      if (inp.value !== "") {
+        const qKey = inp.id.replace("_marks", "");
+        const newMax = parsed.marks[qKey];
+        let valNum = Number(inp.value);
+        if (!Number.isNaN(valNum) && typeof newMax === "number" && valNum > newMax) {
+          valNum = newMax;
+        }
+        savedInputs[inp.id] = Number.isNaN(valNum) ? inp.value : String(valNum);
+      }
+    });
+    try {
+      sessionStorage.setItem(
+        "comaster_restore_marks_" + pid,
+        JSON.stringify({ values: savedInputs, activeIndex })
+      );
+    } catch (e) {}
+
+    if (sess.storageMode === "bundle") {
+      const existing = JSON.parse(localStorage.getItem(pid) || "{}") || {};
+      existing.selectedCOs = parsed.cos;
+      existing.questionMarks = parsed.marks;
+      existing.coWeights = parsed.weights;
+      existing.questionOrder = parsed.questions;
+      localStorage.setItem(pid, JSON.stringify(existing));
+    } else {
+      localStorage.setItem(`selectedCOs_${pid}`, JSON.stringify(parsed.cos));
+      localStorage.setItem(`questionMarks_${pid}`, JSON.stringify(parsed.marks));
+      localStorage.setItem(`coWeights_${pid}`, JSON.stringify(parsed.weights));
+      const usedCOs = Object.keys(parsed.weights).filter((c) => parsed.weights[c] > 0);
+      localStorage.setItem("usedCOs", JSON.stringify(usedCOs));
+    }
+
+    sess.lastToken = remoteToken;
+    try {
+      localStorage.setItem("comaster_live_bp_" + pid, JSON.stringify(sess));
+    } catch (e) {}
+
+    window.location.reload();
+  }
+
+  function restoreMarksAfterLiveReload() {
+    const pid = getP2LivePageId();
+    if (!pid) return;
+    let raw = null;
+    try {
+      raw = sessionStorage.getItem("comaster_restore_marks_" + pid);
+      if (raw) sessionStorage.removeItem("comaster_restore_marks_" + pid);
+    } catch (e) {}
+    if (!raw) return;
+
+    try {
+      const data = JSON.parse(raw);
+      const vals = data.values || {};
+      let restoredCount = 0;
+      Object.keys(vals).forEach((id) => {
+        const inp = document.getElementById(id);
+        if (inp) {
+          inp.value = vals[id];
+          restoredCount++;
+        }
+      });
+      if (typeof window.updateCOMarks === "function") {
+        window.updateCOMarks();
+      }
+      if (typeof data.activeIndex === "number") {
+        activeIndex = data.activeIndex;
+      }
+      promptForCurrentRow(
+        restoredCount > 0 ? "Blueprint updated & marks recalculated" : "Blueprint updated by Host",
+        false
+      );
+    } catch (e) {}
+  }
+
+  function showPage2LiveUpdatePrompt(remoteObj, sess) {
+    if (!remoteObj || typeof remoteObj.token !== "string") return;
+    const currentToken = sess.lastToken || buildLocalTokenFromStorage(sess);
+    if (remoteObj.token === currentToken || remoteObj.token === p2LiveIgnoredToken) return;
+
+    const diffs = computeBpChanges(currentToken, remoteObj.token, sess.questions);
+    const parentTarget = barEl && barEl.parentNode ? barEl.parentNode : document.body;
+    let alertBox = document.getElementById("bpPage2UpdateBanner");
+    if (!alertBox) {
+      alertBox = document.createElement("div");
+      alertBox.id = "bpPage2UpdateBanner";
+      alertBox.className = "bp-p2-alert";
+      if (barEl && barEl.parentNode) {
+        barEl.parentNode.insertBefore(alertBox, barEl);
+      } else {
+        parentTarget.insertBefore(alertBox, parentTarget.firstChild);
+      }
+    }
+
+    const diffPillsHtml = diffs
+      .map((d) => `<span class="bp-p2-diff-chip">${d}</span>`)
+      .join("");
+
+    alertBox.innerHTML = `
+      <div class="bp-p2-alert-title">
+        <span>🔔 Host Changed Blueprint (Room: ${sess.roomId})</span>
+      </div>
+      <div style="font-size:13px;font-weight:600;">Changes detected while you are calculating. Accept to update COs &amp; recalculate totals?</div>
+      <div class="bp-p2-diff-list">${diffPillsHtml}</div>
+      <div class="bp-p2-alert-actions">
+        <button type="button" class="bp-p2-accept" id="bpP2AcceptBtn">✔ Accept &amp; Update Calculation</button>
+        <button type="button" class="bp-p2-ignore" id="bpP2IgnoreBtn">✖ Keep Current (Ignore)</button>
+        <button type="button" class="bp-p2-unlink" id="bpP2UnlinkBtn">Unlink Live Sync</button>
+      </div>
+    `;
+
+    document.getElementById("bpP2AcceptBtn").onclick = function () {
+      applyLiveUpdateAndReload(remoteObj.token, sess);
+    };
+    document.getElementById("bpP2IgnoreBtn").onclick = function () {
+      p2LiveIgnoredToken = remoteObj.token;
+      alertBox.remove();
+    };
+    document.getElementById("bpP2UnlinkBtn").onclick = function () {
+      if (p2LiveEs) {
+        try { p2LiveEs.close(); } catch (e) {}
+      }
+      if (p2LivePoll) clearInterval(p2LivePoll);
+      try {
+        localStorage.removeItem("comaster_live_bp_" + getP2LivePageId());
+      } catch (e) {}
+      const chip = document.getElementById("bpP2RoomChip");
+      if (chip) chip.remove();
+      alertBox.remove();
+    };
+  }
+
+  function initPage2LiveBlueprintSync() {
+    const sess = readP2ViewerSession();
+    if (!sess) return; // General users & Host never subscribe or see alerts here
+
+    // Show subtle indicator chip inside #quickMarksBar info area
+    if (barEl && !document.getElementById("bpP2RoomChip")) {
+      const chip = document.createElement("div");
+      chip.id = "bpP2RoomChip";
+      chip.className = "bp-p2-room-chip";
+      chip.textContent = `🔵 Live Shared Room: ${sess.roomId} • Watching for Host changes`;
+      const infoBox = barEl.querySelector(".quick-marks-info");
+      if (infoBox) infoBox.appendChild(chip);
+    }
+
+    const url = `${LIVE_RTDB_URL}/blueprints/${encodeURIComponent(sess.roomId)}.json`;
+    const checkNow = () => {
+      const latestSess = readP2ViewerSession();
+      if (!latestSess) return;
+      fetch(`${url}?t=${Date.now()}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => showPage2LiveUpdatePrompt(data, latestSess))
+        .catch(() => {});
+    };
+
+    checkNow();
+
+    if (typeof window.EventSource === "function") {
+      try {
+        p2LiveEs = new EventSource(url);
+        p2LiveEs.addEventListener("put", function (ev) {
+          try {
+            const parsed = JSON.parse(ev.data);
+            const latestSess = readP2ViewerSession();
+            if (latestSess && parsed && parsed.path === "/" && parsed.data) {
+              showPage2LiveUpdatePrompt(parsed.data, latestSess);
+            }
+          } catch (e) {}
+        });
+        p2LiveEs.addEventListener("patch", checkNow);
+        p2LiveEs.onerror = function () {
+          if (!p2LivePoll) {
+            p2LivePoll = setInterval(checkNow, 4000);
+          }
+        };
+        return;
+      } catch (e) {}
+    }
+
+    p2LivePoll = setInterval(checkNow, 4000);
   }
 
   if (document.readyState === "loading") {
