@@ -432,6 +432,27 @@
         color: #f8fafc !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
       }
+      /* Hide old CO pill cards (#coMarksContainer); TV screen side panel & Summary modal already display live COs */
+      #coMarksContainer {
+        display: none !important;
+      }
+      /* Separate Actions & Packet Controls Block placed right below #calcShellBox */
+      .calc-controls-block {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+        border: 2px solid #cbd5e1;
+        border-radius: 18px;
+        padding: 13px 14px;
+        margin: 12px 0 14px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      }
+      html[data-theme="dark"] #calcControlsBlock {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+        border-color: #334155 !important;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4) !important;
+      }
       .quick-top-row {
         display: flex;
         flex-wrap: wrap;
@@ -444,9 +465,10 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 7px;
         width: 100%;
       }
+      .calc-controls-block button.quick-ctrl-btn,
       .quick-marks-bar button.quick-ctrl-btn {
         margin: 0 !important;
         padding: 8px 12px !important;
@@ -462,6 +484,7 @@
         transition: transform 0.1s ease, filter 0.15s ease;
         transform: none !important;
       }
+      .calc-controls-block button.quick-ctrl-btn:active,
       .quick-marks-bar button.quick-ctrl-btn:active {
         transform: translateY(1.5px) !important;
         border-bottom-width: 1.5px !important;
@@ -1011,12 +1034,21 @@
         .quick-hint-text {
           display: none;
         }
+        #calcControlsBlock,
+        .calc-controls-block {
+          padding: 9px 8px;
+          border-radius: 14px;
+          margin: 8px 0 10px;
+        }
+        #calcControlsBlock .quick-marks-controls,
         #calcShellBox .quick-marks-controls {
           display: grid !important;
           grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
           gap: 5px !important;
           width: 100% !important;
         }
+        #calcControlsBlock button.quick-ctrl-btn,
+        #calcControlsBlock .quick-packet-select,
         #calcShellBox .quick-marks-bar button.quick-ctrl-btn,
         #calcShellBox .quick-packet-select {
           width: 100% !important;
@@ -3777,26 +3809,14 @@
 
     shellEl.setAttribute("data-keypad-pos", pos);
     if (pos === "top") {
-      if (topRowEl && quickPadEl) {
-        barEl.appendChild(topRowEl);
-        barEl.appendChild(quickPadEl);
-      }
       shellEl.appendChild(barEl);
       shellEl.appendChild(lcdWrapEl);
       shellEl.appendChild(screenSlotEl);
     } else if (pos === "middle") {
-      if (topRowEl && quickPadEl) {
-        barEl.appendChild(topRowEl);
-        barEl.appendChild(quickPadEl);
-      }
       shellEl.appendChild(lcdWrapEl);
       shellEl.appendChild(barEl);
       shellEl.appendChild(screenSlotEl);
     } else {
-      if (topRowEl && quickPadEl) {
-        barEl.appendChild(quickPadEl);
-        barEl.appendChild(topRowEl);
-      }
       shellEl.appendChild(lcdWrapEl);
       shellEl.appendChild(screenSlotEl);
       shellEl.appendChild(barEl);
@@ -4022,7 +4042,11 @@
     quickPadEl.id = "quickMarksPad";
     quickPadEl.className = "quick-pad-row";
 
-    barEl.appendChild(topRow);
+    const controlsBlockEl = document.createElement("div");
+    controlsBlockEl.id = "calcControlsBlock";
+    controlsBlockEl.className = "calc-controls-block";
+    controlsBlockEl.appendChild(topRow);
+
     barEl.appendChild(quickPadEl);
 
     // Ensure table sits inside the screen slot alongside the Live TV Screen
@@ -4092,6 +4116,7 @@
     screenSlotEl.appendChild(tvScreenEl);
     screenSlotEl.appendChild(scrollBoxEl);
     hostParent.insertBefore(shellEl, hostNext);
+    hostParent.insertBefore(controlsBlockEl, shellEl.nextSibling);
     applyViewMode(currentViewMode);
     applyKeypadPosition(currentKeypadPos);
 
